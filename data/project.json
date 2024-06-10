@@ -1,0 +1,8 @@
+{
+    "title": "My First Game",
+    "lang": "en",
+    "story_files": [
+        "start"
+    ],
+    "start_screen_id": "start"
+}

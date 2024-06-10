@@ -1,0 +1,20 @@
+{
+    "id": "start",
+    "title": "Início",
+    "text": "Você está na floresta.",
+    "image": "",
+    "options": [
+      {
+        "text": "Ir para a esquerda",
+        "destiny": "left"
+      },
+      {
+        "text": "Ir para a direita",
+        "destiny": "right"
+      },
+      {
+        "text": "Acabar",
+        "destiny": "endgame"
+      }
+    ]
+}

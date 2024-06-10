@@ -1,0 +1,50 @@
+* {
+    background-color: #bbbbbb;
+}
+
+header {
+    text-align: center;
+}
+
+main {
+    background-image: url("/img/background-parchment.webp");
+    background-position: 0 0;
+    background-repeat: repeat;
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    margin: 20px auto;
+    box-sizing: border-box;
+    box-shadow: inset 0 0 10px 10px rgba(0,0,0,0.1);
+    border-radius: 5px;
+    text-align: start;
+}
+main p {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'Courier New', Courier, monospace;
+    text-shadow: 0 0 5px #00000080;
+    filter: drop-shadow(0 0 5px #00000080);
+    background-color: transparent;
+}
+
+footer {
+    text-align: center;
+    margin: 20px auto;
+}
+footer button {
+    border: none;
+    background-color: #656565;
+    color: #fff;
+}
+
+button {
+    cursor: pointer;
+    padding: 10px 20px;
+    margin: 5px;
+    border-radius: 5px;
+}
+button:hover {
+    transform: scale(1.05);
+}
