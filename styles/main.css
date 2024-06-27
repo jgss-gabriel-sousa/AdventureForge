@@ -1,31 +1,31 @@
 * {
-    background-color: #bbbbbb;
+    background-color: #eee;
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    margin: 0;
 }
 
 header {
     text-align: center;
+    background-color: #23282d;
+    color: #fff;
+    padding: 20px;
+}
+header h1 {
+    background-color: transparent;
+    margin: 0;
 }
 
 main {
-    background-image: url("/img/background-parchment.webp");
-    background-position: 0 0;
-    background-repeat: repeat;
-    width: 100%;
-    height: 100%;
-    padding: 20px;
-    margin: 20px auto;
-    box-sizing: border-box;
-    box-shadow: inset 0 0 10px 10px rgba(0,0,0,0.1);
+    margin: 2em 0;
+    padding: 4em;
     border-radius: 5px;
-    text-align: start;
+    height: 50vh;
 }
 main p {
-    color: #fff;
     font-size: 16px;
     font-weight: 600;
     font-family: 'Courier New', Courier, monospace;
     text-shadow: 0 0 5px #00000080;
-    filter: drop-shadow(0 0 5px #00000080);
     background-color: transparent;
 }
 
