@@ -1,0 +1,16 @@
+{
+    "id": "left",
+    "title": "Trilha da Esquerda",
+    "text": "Você segue pela trilha estreita à esquerda e encontra um riacho cristalino cortando as pedras cobertas de musgo.",
+    "image": "",
+    "options": [
+        {
+            "text": "Voltar para a clareira",
+            "next_screen_id": "start"
+        },
+        {
+            "text": "Seguir o riacho até o fim da floresta",
+            "next_screen_id": "endgame"
+        }
+    ]
+}

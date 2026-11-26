@@ -1,20 +1,23 @@
 {
     "id": "start",
     "title": "Início",
-    "text": "Você está na floresta.",
+    "text": [
+        "Você desperta em uma **clareira silenciosa** no meio da floresta.",
+        "O vento balança as copas das árvores enquanto *duas trilhas* se abrem à sua frente. Qual caminho você escolhe?"
+    ],
     "image": "",
     "options": [
-      {
-        "text": "Ir para a esquerda",
-        "destiny": "left"
-      },
-      {
-        "text": "Ir para a direita",
-        "destiny": "right"
-      },
-      {
-        "text": "Acabar",
-        "destiny": "endgame"
-      }
+        {
+            "text": "Ir para a esquerda",
+            "next_screen_id": "left"
+        },
+        {
+            "text": "Ir para a direita",
+            "next_screen_id": "right"
+        },
+        {
+            "text": "Encerrar jornada",
+            "next_screen_id": "endgame"
+        }
     ]
 }

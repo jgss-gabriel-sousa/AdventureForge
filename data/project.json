@@ -1,8 +1,11 @@
 {
-    "title": "My First Game",
-    "lang": "en",
+    "title": "AdventureForge",
+    "lang": "pt-BR",
     "story_files": [
-        "start"
+        "start",
+        "left",
+        "right",
+        "endgame"
     ],
     "start_screen_id": "start"
 }

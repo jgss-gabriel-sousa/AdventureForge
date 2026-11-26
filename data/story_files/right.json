@@ -1,0 +1,16 @@
+{
+    "id": "right",
+    "title": "Trilha da Direita",
+    "text": "A trilha à direita sobe por uma colina arborizada. Do alto, você avista a saída da floresta ao longe.",
+    "image": "",
+    "options": [
+        {
+            "text": "Voltar para a clareira",
+            "next_screen_id": "start"
+        },
+        {
+            "text": "Descer em direção à saída",
+            "next_screen_id": "endgame"
+        }
+    ]
+}
