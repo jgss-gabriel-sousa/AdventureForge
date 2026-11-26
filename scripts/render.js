@@ -1,27 +1,134 @@
 import { game } from "./main.js";
 
+const INLINE_FORMAT_PATTERN = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+
 export function render(screenID) {
     const screen = game.screens[screenID];
 
-    let html = "";
+    if (!screen) {
+        console.error(`Tela não encontrada: "${screenID}"`);
+        renderNotFound(screenID);
+        return;
+    }
 
-    html += `
-        <header>
-            <h1>${screen.title}</h1>
-        </header>
+    game.actualScreen = screenID;
 
-        <main>
-            <p>${screen.text}</p>
-        </main>
+    const fragment = document.createDocumentFragment();
 
-        <footer>
-            ${screen.options.map(option => {
-                return `
-                    <button onclick="render('${option.next_screen_id}')">${option.text}</button>
-                `;
-            }).join("")}
-        </footer>
-    `
+    const header = document.createElement("header");
+    const h1 = document.createElement("h1");
+    h1.textContent = screen.title ?? "";
+    header.appendChild(h1);
 
-    document.querySelector("body").innerHTML = html;
+    const main = document.createElement("main");
+    if (screen.image) {
+        const img = document.createElement("img");
+        img.src = screen.image;
+        img.alt = screen.title ?? "";
+        main.appendChild(img);
+    }
+
+    const paragraphs = normalizeParagraphs(screen.text);
+    paragraphs.forEach(paragraphText => {
+        const p = document.createElement("p");
+        appendFormattedText(p, paragraphText);
+        main.appendChild(p);
+    });
+
+    const footer = document.createElement("footer");
+    const options = Array.isArray(screen.options) ? screen.options : [];
+    options.forEach(option => {
+        const nextScreenId = option.next_screen_id ?? option.destiny;
+        if (!nextScreenId) return;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.nextScreen = nextScreenId;
+        button.textContent = option.text;
+        footer.appendChild(button);
+    });
+
+    fragment.append(header, main, footer);
+    document.body.replaceChildren(fragment);
+}
+
+function normalizeParagraphs(text) {
+    if (Array.isArray(text)) {
+        return text.filter(item => typeof item === "string" && item.trim() !== "");
+    }
+    if (typeof text === "string" && text.trim() !== "") {
+        return text.split(/\r?\n\s*\r?\n/);
+    }
+    return [];
+}
+
+function appendFormattedText(container, text) {
+    const lines = text.split(/\r?\n/);
+    lines.forEach((line, lineIndex) => {
+        if (lineIndex > 0) {
+            container.appendChild(document.createElement("br"));
+        }
+        appendInlineTokens(container, line);
+    });
+}
+
+function appendInlineTokens(container, line) {
+    let lastIndex = 0;
+    INLINE_FORMAT_PATTERN.lastIndex = 0;
+
+    let match;
+    while ((match = INLINE_FORMAT_PATTERN.exec(line)) !== null) {
+        if (match.index > lastIndex) {
+            container.appendChild(document.createTextNode(line.slice(lastIndex, match.index)));
+        }
+
+        const token = match[0];
+        let element;
+        if (token.startsWith("**") && token.endsWith("**")) {
+            element = document.createElement("strong");
+            element.textContent = token.slice(2, -2);
+        } else if (token.startsWith("*") && token.endsWith("*")) {
+            element = document.createElement("em");
+            element.textContent = token.slice(1, -1);
+        } else if (token.startsWith("`") && token.endsWith("`")) {
+            element = document.createElement("code");
+            element.textContent = token.slice(1, -1);
+        }
+
+        if (element) {
+            container.appendChild(element);
+        }
+
+        lastIndex = match.index + token.length;
+    }
+
+    if (lastIndex < line.length) {
+        container.appendChild(document.createTextNode(line.slice(lastIndex)));
+    }
+}
+
+function renderNotFound(screenID) {
+    const fragment = document.createDocumentFragment();
+
+    const header = document.createElement("header");
+    const h1 = document.createElement("h1");
+    h1.textContent = "Tela não encontrada";
+    header.appendChild(h1);
+
+    const main = document.createElement("main");
+    const p = document.createElement("p");
+    p.textContent = `Não foi possível carregar a cena "${screenID}".`;
+    main.appendChild(p);
+
+    const footer = document.createElement("footer");
+    if (game.project.start_screen_id && game.screens[game.project.start_screen_id]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.nextScreen = game.project.start_screen_id;
+        button.textContent = "Voltar ao início";
+        footer.appendChild(button);
+    }
+
+    fragment.append(header, main, footer);
+    document.body.replaceChildren(fragment);
 }

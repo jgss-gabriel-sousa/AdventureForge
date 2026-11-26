@@ -1,10 +1,12 @@
 export async function readFromFile(filename) {
     try {
         const response = await fetch(filename);
-        const json = await response.json();
-        return json;
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status} ao carregar "${filename}"`);
+        }
+        return await response.json();
     } catch (error) {
-        console.error('Erro:', error);
+        console.error("Erro ao carregar arquivo:", error);
         throw error;
     }
 }
@@ -13,17 +15,15 @@ export function preloadImages(array) {
     if (!preloadImages.list) {
         preloadImages.list = [];
     }
-    var list = preloadImages.list;
-    for (var i = 0; i < array.length; i++) {
-        var img = new Image();
-        img.onload = function() {
-            var index = list.indexOf(this);
+    const list = preloadImages.list;
+    for (let i = 0; i < array.length; i++) {
+        const img = new Image();
+        img.onload = function () {
+            const index = list.indexOf(this);
             if (index !== -1) {
-                // remove image from the array once it's loaded
-                // for memory consumption reasons
                 list.splice(index, 1);
             }
-        }
+        };
         list.push(img);
         img.src = array[i];
     }

@@ -19,14 +19,36 @@ main {
     margin: 2em 0;
     padding: 4em;
     border-radius: 5px;
-    height: 50vh;
+    min-height: 50vh;
+}
+main img {
+    display: block;
+    max-width: 100%;
+    max-height: 40vh;
+    margin: 0 auto 1.5em;
+    border-radius: 5px;
 }
 main p {
     font-size: 16px;
     font-weight: 600;
+    line-height: 1.6;
     font-family: 'Courier New', Courier, monospace;
     text-shadow: 0 0 5px #00000080;
     background-color: transparent;
+}
+main p + p {
+    margin-top: 1em;
+}
+main strong,
+main em {
+    background-color: transparent;
+    font-family: inherit;
+}
+main code {
+    background-color: #dcdcdc;
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+    font-family: 'Courier New', Courier, monospace;
 }
 
 footer {
