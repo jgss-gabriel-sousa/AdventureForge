@@ -1,0 +1,63 @@
+# Planejamento de Progressão — AdventureForge
+
+Este documento define o roadmap evolutivo do **AdventureForge**, partindo de um protótipo funcional mínimo até uma engine completa e acessível para criação e publicação de ficção interativa no navegador.
+
+---
+
+## Fase 1 — Fundação Estável (MVP Jogável) — Concluída
+**Objetivo:** garantir uma base sólida, previsível e livre de erros para rodar histórias ramificadas simples.
+
+- [x] Padronização do contrato JSON (`next_screen_id` em opções e `story_files` em `project.json`).
+- [x] Navegação desacoplada via delegação de eventos em `scripts/events.js`.
+- [x] Renderização segura no DOM com suporte a imagens e pré-carregamento (`preloadImages`).
+- [x] Fallback de tela não encontrada e cenas de exemplo completas (`start`, `left`, `right`, `endgame`).
+- [x] Validador automático de histórias (`scripts/validator.js` no navegador e `tools/validate_story.py` via CLI para checar JSON inválido, IDs duplicados, telas órfãs e destinos quebrados).
+- [x] Suporte a múltiplos parágrafos (`text` como string ou array de strings) e formatação básica controlada (`**negrito**`, `*itálico*`, `` `código` `` e quebras de linha).
+
+---
+
+## Fase 2 — Narrativa Dinâmica e Estado de Jogo
+**Objetivo:** permitir que escolhas tenham consequências reais ao longo da aventura.
+
+- [ ] **Estado do jogador (`game.state`)**: suporte a variáveis booleanas, numéricas e de texto (ex.: `chaves: 1`, `ajudou_guarda: true`).
+- [ ] **Efeitos em cenas e escolhas (`effects`)**: modificar variáveis ao entrar em uma cena ou clicar em uma opção (ex.: `set`, `add`, `remove`).
+- [ ] **Opções condicionais (`conditions`)**: exibir, ocultar ou desabilitar escolhas com base no estado atual do jogador.
+- [ ] **Sistema de inventário simples**: painel opcional para listar itens coletados durante a história.
+- [ ] **Interpolação de texto**: permitir usar variáveis no texto da cena (ex.: `"Olá, {{playerName}}"`).
+
+---
+
+## Fase 3 — Experiência do Jogador (UX & Apresentação)
+**Objetivo:** elevar a imersão, acessibilidade e polimento visual sem perder a leveza.
+
+- [ ] **Save / Load local (`localStorage`)**: salvamento automático do progresso, múltiplos slots e botão de reiniciar história.
+- [ ] **Histórico / Log da aventura**: opção para revisar decisões anteriores ou desfazer o último passo (quando permitido pelo projeto).
+- [ ] **Layout responsivo e temas CSS**: suporte a tema claro/escuro e personalização de cores/fontes via `project.json` (CSS Custom Properties).
+- [ ] **Acessibilidade e teclado**: navegação completa por teclado (atalhos numéricos `1`, `2`, `3` para escolhas, foco visível e atributos ARIA).
+- [ ] **Transições e áudio opcional**: fade suave entre cenas, efeito opcional de digitação (typewriter) e suporte a trilha/efeitos sonoros por cena.
+
+---
+
+## Fase 4 — Ferramentas de Autoria (Forge)
+**Objetivo:** tornar a criação de histórias acessível mesmo para quem não edita JSON manualmente.
+
+- [ ] **Modo Debug / Inspetor**: painel ativável para visualizar `actualScreen`, variáveis de estado e saltar diretamente para qualquer cena.
+- [ ] **Visualização em grafo**: exibir o mapa de conexões entre cenas para identificar finais mortos ou caminhos inacessíveis.
+- [ ] **Editor Web (AdventureForge Studio)**: interface visual no navegador para criar/editar cenas, testar a história ao vivo e exportar o pacote `data/` em `.zip`.
+
+---
+
+## Fase 5 — Ecossistema e Publicação
+**Objetivo:** facilitar o compartilhamento e a reutilização da engine pela comunidade.
+
+- [ ] **Suporte a múltiplos projetos / seletor de histórias**: carregar diferentes pacotes de história via parâmetro de URL ou menu inicial.
+- [ ] **Internacionalização (i18n)**: textos da interface (botões de sistema, erros, save/load) adaptados ao `lang` do projeto.
+- [ ] **Templates prontos**: modelos iniciais de aventura (fantasia, mistério, ficção científica) para acelerar novos projetos.
+- [ ] **Empacotamento para publicação**: guia e script para publicar jogos diretamente no GitHub Pages, Netlify ou itch.io.
+
+---
+
+## Princípios Técnicos ao Longo do Roadmap
+1. **Simplicidade primeiro**: priorizar Web APIs nativas e zero dependências no runtime do jogador.
+2. **Retrocompatibilidade**: evoluir o esquema JSON de forma aditiva para não quebrar histórias antigas.
+3. **Separação clara**: manter motor (`scripts/`, `styles/`) independente do conteúdo (`data/`).
