@@ -1,16 +1,29 @@
 {
     "id": "left",
     "title": "Trilha da Esquerda",
-    "text": "Você segue pela trilha estreita à esquerda e encontra um riacho cristalino cortando as pedras cobertas de musgo.",
+    "text": [
+        "Você segue pela trilha estreita à esquerda e encontra um **riacho cristalino** cortando as pedras cobertas de musgo.",
+        "Algo metálico brilha entre as raízes próximas à margem."
+    ],
     "image": "",
     "options": [
         {
-            "text": "Voltar para a clareira",
-            "next_screen_id": "start"
+            "text": "Pegar a Chave de Ferro",
+            "next_screen_id": "left",
+            "conditions": [
+                { "var": "pegou_chave", "op": "==", "value": false }
+            ],
+            "effects": [
+                { "op": "set", "var": "pegou_chave", "value": true },
+                { "op": "add_item", "item": "Chave de Ferro" }
+            ]
         },
         {
-            "text": "Seguir o riacho até o fim da floresta",
-            "next_screen_id": "endgame"
+            "text": "Voltar para a clareira",
+            "next_screen_id": "start",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
         }
     ]
 }

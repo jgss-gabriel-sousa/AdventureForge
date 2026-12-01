@@ -5,7 +5,15 @@
         "start",
         "left",
         "right",
+        "gate",
         "endgame"
     ],
-    "start_screen_id": "start"
+    "start_screen_id": "start",
+    "show_inventory": true,
+    "initial_inventory": [],
+    "initial_state": {
+        "playerName": "Viajante",
+        "passos": 0,
+        "pegou_chave": false
+    }
 }

@@ -1,16 +1,25 @@
 {
     "id": "right",
     "title": "Trilha da Direita",
-    "text": "A trilha à direita sobe por uma colina arborizada. Do alto, você avista a saída da floresta ao longe.",
+    "text": [
+        "A trilha à direita sobe por uma colina arborizada. Do alto, você avista um **portão antigo** que marca a saída da floresta.",
+        "Parece trancado por uma fechadura enferrujada. Talvez exista uma chave por perto."
+    ],
     "image": "",
     "options": [
         {
-            "text": "Voltar para a clareira",
-            "next_screen_id": "start"
+            "text": "Descer até o portão antigo",
+            "next_screen_id": "gate",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
         },
         {
-            "text": "Descer em direção à saída",
-            "next_screen_id": "endgame"
+            "text": "Voltar para a clareira",
+            "next_screen_id": "start",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
         }
     ]
 }

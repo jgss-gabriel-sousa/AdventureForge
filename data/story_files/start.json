@@ -2,22 +2,31 @@
     "id": "start",
     "title": "Início",
     "text": [
-        "Você desperta em uma **clareira silenciosa** no meio da floresta.",
-        "O vento balança as copas das árvores enquanto *duas trilhas* se abrem à sua frente. Qual caminho você escolhe?"
+        "Bem-vindo, **{{playerName}}**. Você desperta em uma **clareira silenciosa** no meio da floresta.",
+        "O vento balança as copas das árvores enquanto *duas trilhas* se abrem à sua frente. Passos dados até agora: `{{passos}}`."
     ],
     "image": "",
     "options": [
         {
-            "text": "Ir para a esquerda",
-            "next_screen_id": "left"
+            "text": "Ir para a esquerda (riacho)",
+            "next_screen_id": "left",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
         },
         {
-            "text": "Ir para a direita",
-            "next_screen_id": "right"
+            "text": "Ir para a direita (colina)",
+            "next_screen_id": "right",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
         },
         {
-            "text": "Encerrar jornada",
-            "next_screen_id": "endgame"
+            "text": "Seguir para o portão antigo",
+            "next_screen_id": "gate",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
         }
     ]
 }

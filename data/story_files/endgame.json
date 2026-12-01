@@ -1,12 +1,18 @@
 {
     "id": "endgame",
     "title": "Fim da Jornada",
-    "text": "Sua caminhada pela floresta chega ao fim. Obrigado por jogar AdventureForge!",
+    "text": [
+        "O portão se abre com um rangido profundo. Parabéns, **{{playerName}}** — você encontrou a saída da floresta em `{{passos}}` passos!",
+        "Obrigado por jogar *AdventureForge*."
+    ],
     "image": "",
     "options": [
         {
             "text": "Jogar novamente",
-            "next_screen_id": "start"
+            "next_screen_id": "start",
+            "effects": [
+                { "op": "reset" }
+            ]
         }
     ]
 }

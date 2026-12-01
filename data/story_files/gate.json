@@ -1,0 +1,31 @@
+{
+    "id": "gate",
+    "title": "Portão Antigo",
+    "text": [
+        "Um grande portão de ferro bloqueia a saída da floresta. A fechadura antiga exige uma **Chave de Ferro**.",
+        "Inventário atual: `{{inventory}}`."
+    ],
+    "image": "",
+    "options": [
+        {
+            "text": "Destrancar o portão com a Chave de Ferro",
+            "disabled_text": "Destrancar o portão (requer Chave de Ferro)",
+            "next_screen_id": "endgame",
+            "condition_mode": "disable",
+            "conditions": [
+                { "has_item": "Chave de Ferro" }
+            ],
+            "effects": [
+                { "op": "remove_item", "item": "Chave de Ferro" },
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Voltar para a clareira",
+            "next_screen_id": "start",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        }
+    ]
+}
