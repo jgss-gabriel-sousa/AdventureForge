@@ -16,14 +16,14 @@ Este documento define o roadmap evolutivo do **AdventureForge**, partindo de um 
 
 ---
 
-## Fase 2 — Narrativa Dinâmica e Estado de Jogo
+## Fase 2 — Narrativa Dinâmica e Estado de Jogo — Concluída
 **Objetivo:** permitir que escolhas tenham consequências reais ao longo da aventura.
 
-- [ ] **Estado do jogador (`game.state`)**: suporte a variáveis booleanas, numéricas e de texto (ex.: `chaves: 1`, `ajudou_guarda: true`).
-- [ ] **Efeitos em cenas e escolhas (`effects`)**: modificar variáveis ao entrar em uma cena ou clicar em uma opção (ex.: `set`, `add`, `remove`).
-- [ ] **Opções condicionais (`conditions`)**: exibir, ocultar ou desabilitar escolhas com base no estado atual do jogador.
-- [ ] **Sistema de inventário simples**: painel opcional para listar itens coletados durante a história.
-- [ ] **Interpolação de texto**: permitir usar variáveis no texto da cena (ex.: `"Olá, {{playerName}}"`).
+- [x] **Estado do jogador (`game.state`)**: suporte a variáveis booleanas, numéricas e de texto via `initial_state` em `project.json` e módulo `scripts/state.js`.
+- [x] **Efeitos em cenas e escolhas (`effects`)**: modificar variáveis e inventário ao entrar em uma cena ou clicar em uma opção (`set`, `add`, `subtract`, `remove`, `add_item`, `remove_item`, `reset`).
+- [x] **Opções condicionais (`conditions`)**: ocultar (`condition_mode: "hide"`) ou desabilitar (`condition_mode: "disable"`) escolhas com base em variáveis (`==`, `!=`, `>`, `>=`, `<`, `<=`, `truthy`, `falsy`) ou itens (`has_item`, `missing_item`).
+- [x] **Sistema de inventário simples**: painel opcional (`show_inventory` e `initial_inventory`) para listar itens coletados durante a história.
+- [x] **Interpolação de texto**: suporte a variáveis e inventário no texto, título e botões (ex.: `"Olá, {{playerName}}"`, `"{{inventory}}"`).
 
 ---
 
