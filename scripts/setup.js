@@ -1,4 +1,5 @@
 import { game } from "./main.js";
+import { initState } from "./state.js";
 import { preloadImages, readFromFile } from "./utils.js";
 import { logValidationReport, validateStory } from "./validator.js";
 
@@ -8,6 +9,8 @@ export async function projectSetup() {
     game.project = project;
 
     navigatorSetup(project);
+    initState(project);
+
     const loadedEntries = await storyFilesSetup(project);
 
     const report = validateStory(project, loadedEntries);
