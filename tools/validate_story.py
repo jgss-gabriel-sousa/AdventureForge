@@ -3,8 +3,10 @@
 
 Verifica:
 - Sintaxe JSON válida em data/project.json e data/story_files/*.json
+- Configuração de initial_state, initial_inventory e show_inventory
 - Arquivos ausentes ou não registrados em project.json
 - IDs duplicados e campos obrigatórios (id, title, text, options)
+- Efeitos (effects) e condições (conditions, condition_mode)
 - Destinos quebrados (next_screen_id / destiny)
 - Telas órfãs (inalcançáveis a partir de start_screen_id)
 """
@@ -13,6 +15,10 @@ from collections import deque
 import json
 from pathlib import Path
 import sys
+
+VALID_EFFECT_OPS = {"set", "add", "subtract", "remove", "add_item", "remove_item", "reset"}
+VALID_CONDITION_OPS = {"==", "!=", ">", ">=", "<", "<=", "truthy", "falsy"}
+VALID_CONDITION_MODES = {"hide", "disable"}
 
 
 def load_json(path: Path, errors: list[str]):
@@ -23,6 +29,54 @@ def load_json(path: Path, errors: list[str]):
     except json.JSONDecodeError as exc:
         errors.append(f"JSON inválido em {path}: linha {exc.lineno}, coluna {exc.colno} ({exc.msg})")
     return None
+
+
+def validate_effects(effects, context: str, errors: list[str]) -> None:
+    if effects is None:
+        return
+    if not isinstance(effects, list):
+        errors.append(f"{context}: 'effects' deve ser um array.")
+        return
+
+    for idx, effect in enumerate(effects, start=1):
+        if not isinstance(effect, dict):
+            errors.append(f"{context} -> effect #{idx}: deve ser um objeto.")
+            continue
+        op = effect.get("op")
+        if op not in VALID_EFFECT_OPS:
+            errors.append(f"{context} -> effect #{idx}: operação inválida {op!r}.")
+            continue
+        if op in {"set", "add", "subtract", "remove"}:
+            var_name = effect.get("var")
+            if not isinstance(var_name, str) or not var_name.strip():
+                errors.append(f"{context} -> effect #{idx}: '{op}' exige campo 'var'.")
+        if op in {"add_item", "remove_item"}:
+            item_name = effect.get("item")
+            if not isinstance(item_name, str) or not item_name.strip():
+                errors.append(f"{context} -> effect #{idx}: '{op}' exige campo 'item'.")
+
+
+def validate_conditions(conditions, context: str, errors: list[str]) -> None:
+    if conditions is None:
+        return
+    if not isinstance(conditions, list):
+        errors.append(f"{context}: 'conditions' deve ser um array.")
+        return
+
+    for idx, cond in enumerate(conditions, start=1):
+        if not isinstance(cond, dict):
+            errors.append(f"{context} -> condition #{idx}: deve ser um objeto.")
+            continue
+        has_item = isinstance(cond.get("has_item"), str) and bool(cond["has_item"].strip())
+        missing_item = isinstance(cond.get("missing_item"), str) and bool(cond["missing_item"].strip())
+        has_var = isinstance(cond.get("var"), str) and bool(cond["var"].strip())
+
+        if not (has_item or missing_item or has_var):
+            errors.append(f"{context} -> condition #{idx}: deve definir 'var', 'has_item' ou 'missing_item'.")
+            continue
+
+        if has_var and "op" in cond and cond["op"] not in VALID_CONDITION_OPS:
+            errors.append(f"{context} -> condition #{idx}: operador inválido {cond['op']!r}.")
 
 
 def validate_data_dir(data_dir: Path) -> tuple[list[str], list[str], int]:
@@ -37,6 +91,17 @@ def validate_data_dir(data_dir: Path) -> tuple[list[str], list[str], int]:
         if project is not None:
             errors.append("data/project.json deve conter um objeto JSON.")
         return errors, warnings, 0
+
+    if "initial_state" in project and not isinstance(project["initial_state"], dict):
+        errors.append("project.json: 'initial_state' deve ser um objeto JSON.")
+
+    if "initial_inventory" in project:
+        inv = project["initial_inventory"]
+        if not isinstance(inv, list) or not all(isinstance(i, str) for i in inv):
+            errors.append("project.json: 'initial_inventory' deve ser um array de strings.")
+
+    if "show_inventory" in project and not isinstance(project["show_inventory"], bool):
+        errors.append("project.json: 'show_inventory' deve ser booleano.")
 
     story_files = project.get("story_files")
     if not isinstance(story_files, list) or len(story_files) == 0:
@@ -96,6 +161,7 @@ def validate_data_dir(data_dir: Path) -> tuple[list[str], list[str], int]:
         if not isinstance(options, list):
             errors.append(f"Cena '{screen_id}' possui 'options' inválido (esperado array).")
 
+        validate_effects(screen.get("effects"), f"cena '{screen_id}'", errors)
         screens[screen_id] = screen
 
     start_id = project.get("start_screen_id")
@@ -107,6 +173,7 @@ def validate_data_dir(data_dir: Path) -> tuple[list[str], list[str], int]:
         if not isinstance(options, list):
             continue
         for idx, opt in enumerate(options, start=1):
+            ctx = f"opção #{idx} em '{screen_id}'"
             if not isinstance(opt, dict):
                 errors.append(f"Opção #{idx} em '{screen_id}' deve ser um objeto.")
                 continue
@@ -117,6 +184,12 @@ def validate_data_dir(data_dir: Path) -> tuple[list[str], list[str], int]:
                 errors.append(f"Opção #{idx} em '{screen_id}' não define 'next_screen_id'.")
             elif target not in screens:
                 errors.append(f"Destino quebrado em '{screen_id}': '{target}' não existe.")
+
+            if "condition_mode" in opt and opt["condition_mode"] not in VALID_CONDITION_MODES:
+                errors.append(f"{ctx}: 'condition_mode' inválido ({opt['condition_mode']!r}).")
+
+            validate_effects(opt.get("effects"), ctx, errors)
+            validate_conditions(opt.get("conditions"), ctx, errors)
 
     if isinstance(start_id, str) and start_id in screens:
         reachable: set[str] = {start_id}
