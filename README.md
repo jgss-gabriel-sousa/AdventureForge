@@ -1,6 +1,6 @@
 # AdventureForge
 
-> Uma engine leve, simples e sem dependências para criar jogos de ficção interativa e aventuras em texto diretamente no navegador.
+> A lightweight, simple, zero-dependency engine for building interactive fiction and text adventure games right in the browser.
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
@@ -9,130 +9,130 @@
 
 ---
 
-## Sobre o Projeto
+## About the Project
 
-O **AdventureForge** separa completamente o **motor do jogo** (HTML, CSS e JavaScript puro) do **conteúdo narrativo** (arquivos JSON simples). Isso permite escrever histórias ramificadas, prototipar RPGs textuais e publicar jogos estáticos em qualquer servidor web — sem bundlers, sem frameworks e sem instalação de pacotes.
+**AdventureForge** completely separates the **game engine** (pure HTML, CSS, and JavaScript) from the **narrative content** (plain JSON files). This makes it easy to write branching stories, prototype text-based RPGs, and publish static games on any web server — no bundlers, no frameworks, and no package installation required.
 
-### Recursos Atuais
-- **Narrativa orientada a dados**: configure o projeto em `data/project.json` e escreva cada cena em seu próprio arquivo JSON.
-- **Estado, efeitos e escolhas condicionais**: defina `initial_state`, aplique `effects` (`set`, `add`, `subtract`, `remove`, `add_item`, `remove_item`, `reset`) em cenas ou opções e controle escolhas com `conditions` (`hide` ou `disable`).
-- **Inventário integrado e interpolação**: exiba itens coletados no painel de inventário e interpole valores com `{{variavel}}` ou `{{inventory}}` em títulos, textos e botões.
-- **Múltiplos parágrafos e formatação básica**: `text` aceita string (separada por linhas em branco) ou array de strings, com suporte seguro a `**negrito**`, `*itálico*` e `` `código` ``.
-- **Validação automática de histórias**: checagem em tempo de execução (`scripts/validator.js`) e via CLI (`py tools/validate_story.py`) para JSON inválido, IDs duplicados, efeitos/condições inválidos, destinos quebrados e telas órfãs.
-- **Carregamento paralelo de cenas**: todas as telas são carregadas na inicialização com `Promise.all`.
-- **Suporte a imagens por cena**: exibição opcional de imagem em cada tela com pré-carregamento automático.
-- **Renderização segura**: construção de interface via DOM APIs (`textContent`) e navegação por delegação de eventos em ES Modules.
-- **Tratamento de telas ausentes**: fallback amigável para retornar ao início caso um destino inválido seja acionado.
+### Current Features
+- **Data-driven narrative**: configure your project in `data/project.json` and write each scene in its own JSON file.
+- **State, effects, and conditional choices**: define `initial_state`, apply `effects` (`set`, `add`, `subtract`, `remove`, `add_item`, `remove_item`, `reset`) on scenes or options, and gate choices with `conditions` (`hide` or `disable`).
+- **Built-in inventory and text interpolation**: display collected items in the inventory bar and interpolate values with `{{variable}}` or `{{inventory}}` in titles, text, and option buttons.
+- **Multiple paragraphs and safe inline formatting**: `text` accepts a string (split on blank lines) or an array of strings, with safe support for `**bold**`, `*italic*`, and `` `code` ``.
+- **Automatic story validation**: runtime validation (`scripts/validator.js`) and CLI validation (`py tools/validate_story.py`) to catch invalid JSON, duplicate IDs, invalid effects/conditions, broken destinations, and orphan screens.
+- **Parallel scene loading**: all story screens are loaded upfront via `Promise.all`.
+- **Per-scene image support**: optional scene illustrations with automatic image preloading.
+- **Safe rendering**: UI built with DOM APIs (`textContent`) and event delegation in ES Modules.
+- **Missing screen fallback**: friendly fallback screen to return to the start if an invalid destination is triggered.
 
 ---
 
-## Estrutura do Projeto
+## Project Structure
 
 ```text
 AdventureForge/
-├── index.html                  # Ponto de entrada da aplicação
+├── index.html                  # Application entry point
 ├── data/
-│   ├── project.json            # Metadados do jogo e lista de cenas
-│   └── story_files/            # Cenas individuais da história
+│   ├── project.json            # Game metadata and scene registry
+│   └── story_files/            # Individual story scenes
 │       ├── start.json
 │       ├── left.json
 │       ├── right.json
 │       ├── gate.json
 │       └── endgame.json
 ├── scripts/
-│   ├── main.js                 # Estado global, navegação e inicialização
-│   ├── state.js                # Variáveis, efeitos, condições, inventário e interpolação
-│   ├── setup.js                # Carregamento do projeto, cenas e imagens
-│   ├── render.js               # Renderização das telas no DOM
-│   ├── events.js               # Delegação de eventos de navegação
-│   ├── validator.js            # Validador de integridade das cenas (runtime)
-│   └── utils.js                # Utilitários (fetch JSON e preload de imagens)
+│   ├── main.js                 # Global state, navigation, and bootstrap
+│   ├── state.js                # Variables, effects, conditions, inventory, and interpolation
+│   ├── setup.js                # Project, scene, and image loading
+│   ├── render.js               # Safe DOM rendering
+│   ├── events.js               # Navigation event delegation
+│   ├── validator.js            # Runtime story integrity validator
+│   └── utils.js                # Utilities (JSON fetch and image preloading)
 ├── styles/
-│   └── main.css                # Estilos da interface
+│   └── main.css                # Interface styles
 ├── tools/
-│   └── validate_story.py       # Validador CLI de histórias (Python 3)
-├── ROADMAP.md                  # Planejamento de progressão do projeto
-└── LICENSE                     # Licença MIT
+│   └── validate_story.py       # CLI story validator (Python 3)
+├── ROADMAP.md                  # Project progression plan
+└── LICENSE                     # MIT License
 ```
 
 ---
 
-## Como Executar Localmente
+## Running Locally
 
-Como o jogo carrega os arquivos JSON via `fetch()`, é necessário servi-lo por meio de um servidor HTTP local (abrir `index.html` diretamente via `file://` será bloqueado pelo navegador).
+Because the game loads JSON files via `fetch()`, it must be served over a local HTTP server (opening `index.html` directly via `file://` will be blocked by the browser).
 
-Escolha qualquer uma das opções abaixo na raiz do projeto:
+Run either option below from the project root:
 
 ```bash
-# Usando Python 3
+# Using Python 3
 python -m http.server 8000
 
-# Ou usando Node.js (npx)
+# Or using Node.js (npx)
 npx serve . -l 8000
 ```
 
-Depois, abra `http://localhost:8000` no navegador.
+Then open `http://localhost:8000` in your browser.
 
 ---
 
-## Como Criar sua Própria História
+## Creating Your Own Story
 
 ### 1. Configure `data/project.json`
-Defina o título, idioma, tela inicial e os nomes dos arquivos de cena (sem a extensão `.json`):
+Set the game title, language, starting screen, and list of scene filenames (without the `.json` extension):
 
 ```json
 {
-    "title": "Minha Aventura",
-    "lang": "pt-BR",
+    "title": "My Adventure",
+    "lang": "en",
     "story_files": [
         "start",
-        "floresta",
-        "caverna"
+        "forest",
+        "cave"
     ],
     "start_screen_id": "start"
 }
 ```
 
-### 2. Crie as cenas em `data/story_files/<id>.json`
-Cada cena segue este formato:
+### 2. Create scenes in `data/story_files/<id>.json`
+Each scene follows this format:
 
 ```json
 {
     "id": "start",
-    "title": "A Entrada da Floresta",
-    "text": "O vento sopra forte entre as árvores antigas. Qual caminho você escolhe?",
+    "title": "The Forest Entrance",
+    "text": "A cold wind blows through the ancient trees. Which path do you take?",
     "image": "",
     "options": [
         {
-            "text": "Entrar na floresta",
-            "next_screen_id": "floresta"
+            "text": "Enter the forest",
+            "next_screen_id": "forest"
         },
         {
-            "text": "Explorar a caverna",
-            "next_screen_id": "caverna"
+            "text": "Explore the cave",
+            "next_screen_id": "cave"
         }
     ]
 }
 ```
 
-| Campo | Tipo | Descrição |
+| Field | Type | Description |
 | :--- | :--- | :--- |
-| `id` | `string` | Identificador único da cena (deve corresponder ao nome do arquivo). |
-| `title` | `string` | Título exibido no cabeçalho da tela. |
-| `text` | `string \| string[]` | Texto principal da cena (aceita múltiplos parágrafos e `**negrito**`, `*itálico*`, `` `código` ``). |
-| `image` | `string` | URL ou caminho relativo para uma imagem da cena (opcional; deixe `""` se não usar). |
-| `effects` | `array` | Efeitos aplicados automaticamente ao entrar na cena (opcional). |
-| `options` | `array` | Lista de escolhas com `text`, `next_screen_id`, e campos opcionais `conditions`, `condition_mode` (`"hide"` \| `"disable"`), `disabled_text` e `effects`. |
+| `id` | `string` | Unique scene identifier (should match the filename). |
+| `title` | `string` | Title displayed in the screen header. |
+| `text` | `string \| string[]` | Main narrative text (supports multiple paragraphs and `**bold**`, `*italic*`, `` `code` ``). |
+| `image` | `string` | URL or relative path to a scene image (optional; leave `""` if unused). |
+| `effects` | `array` | Effects automatically applied when entering the scene (optional). |
+| `options` | `array` | List of choices with `text`, `next_screen_id`, and optional `conditions`, `condition_mode` (`"hide"` \| `"disable"`), `disabled_text`, and `effects`. |
 
-### 3. Estado, Efeitos, Condições e Interpolação
-Em `data/project.json`, você pode declarar `initial_state`, `initial_inventory` e `show_inventory` (`true`/`false`). Nas cenas e opções:
+### 3. State, Effects, Conditions, and Interpolation
+In `data/project.json`, you can declare `initial_state`, `initial_inventory`, and `show_inventory` (`true`/`false`). Inside scenes and options:
 
-- **Interpolação**: use `{{nomeDaVariavel}}` ou `{{inventory}}` em títulos, textos e botões.
-- **Efeitos (`effects`)**: `{ "op": "set" | "add" | "subtract" | "remove", "var": "...", "value": ... }`, `{ "op": "add_item" | "remove_item", "item": "..." }` ou `{ "op": "reset" }`.
-- **Condições (`conditions`)**: `{ "var": "...", "op": "==" | "!=" | ">" | ">=" | "<" | "<=" | "truthy" | "falsy", "value": ... }`, `{ "has_item": "..." }` ou `{ "missing_item": "..." }`.
+- **Interpolation**: use `{{variableName}}` or `{{inventory}}` in titles, text, and option buttons.
+- **Effects (`effects`)**: `{ "op": "set" | "add" | "subtract" | "remove", "var": "...", "value": ... }`, `{ "op": "add_item" | "remove_item", "item": "..." }`, or `{ "op": "reset" }`.
+- **Conditions (`conditions`)**: `{ "var": "...", "op": "==" | "!=" | ">" | ">=" | "<" | "<=" | "truthy" | "falsy", "value": ... }`, `{ "has_item": "..." }`, or `{ "missing_item": "..." }`.
 
-### 4. Valide sua história
-Antes de publicar ou testar, execute o validador CLI para garantir que não há JSON inválido, IDs duplicados, destinos quebrados ou cenas órfãs:
+### 4. Validate Your Story
+Before publishing or testing, run the CLI validator to make sure there is no invalid JSON, duplicate IDs, broken destinations, or orphan scenes:
 
 ```bash
 python tools/validate_story.py
@@ -140,10 +140,10 @@ python tools/validate_story.py
 
 ---
 
-## Planejamento
+## Roadmap
 
-Consulte o [ROADMAP.md](./ROADMAP.md) para acompanhar as próximas fases de evolução do AdventureForge (variáveis de estado, inventário, sistema de save/load, temas, áudio e editor visual).
+See [ROADMAP.md](./ROADMAP.md) to follow upcoming phases of AdventureForge (save/load, history, themes, audio, and visual editor).
 
-## Licença
+## License
 
-Distribuído sob a licença **MIT**. Veja [LICENSE](./LICENSE) para mais informações.
+Distributed under the **MIT** License. See [LICENSE](./LICENSE) for more information.
