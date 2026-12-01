@@ -67,6 +67,47 @@ button {
     margin: 5px;
     border-radius: 5px;
 }
-button:hover {
+button:hover:not(:disabled) {
     transform: scale(1.05);
+}
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+aside.inventory {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 24px;
+    background-color: #dde1e5;
+    border-bottom: 1px solid #c5cbd1;
+    font-size: 14px;
+}
+aside.inventory .inventory-title {
+    font-weight: 700;
+    color: #23282d;
+    background-color: transparent;
+}
+aside.inventory .inventory-empty {
+    color: #555;
+    font-style: italic;
+    background-color: transparent;
+}
+aside.inventory .inventory-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background-color: transparent;
+}
+aside.inventory .inventory-list li {
+    background-color: #23282d;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
 }
