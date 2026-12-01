@@ -7,9 +7,10 @@ AdventureForge é uma engine leve de ficção interativa / aventura em texto exe
 - `index.html` — Ponto de entrada; carrega `styles/main.css` e `scripts/main.js` (`type="module"`).
 - `data/project.json` — Metadados do jogo (`title`, `lang`, lista `story_files` e `start_screen_id`).
 - `data/story_files/*.json` — Arquivos individuais de tela/cena da história.
-- `scripts/main.js` — Mantém o estado global exportado (`game`), registra eventos (`setupEvents`) e inicializa o jogo (`projectSetup` → `render`).
-- `scripts/setup.js` — Carrega `project.json`, configura `document.title` e `lang`, carrega todas as telas em `game.screens` e pré-carrega imagens declaradas nas cenas.
-- `scripts/render.js` — Renderiza a tela atual no DOM de forma segura (via APIs DOM + `textContent`), com suporte a múltiplos parágrafos (`string` ou `string[]`), formatação inline controlada (`**negrito**`, `*itálico*`, `` `código` ``) e fallback para telas não encontradas.
+- `scripts/main.js` — Mantém o estado global exportado (`game`: `screens`, `project`, `actualScreen`, `state`, `inventory`), orquestra `navigateTo` (aplicando `effects` de opção e de cena antes de renderizar), registra eventos (`setupEvents`) e inicializa o jogo (`projectSetup`).
+- `scripts/state.js` — Gerencia `game.state` e `game.inventory` (`initState`, `resetState`, `applyEffects`, `evaluateConditions`, `interpolateText`).
+- `scripts/setup.js` — Carrega `project.json`, inicializa estado/inventário, configura `document.title` e `lang`, carrega todas as telas em `game.screens`, executa `validateStory` e pré-carrega imagens.
+- `scripts/render.js` — Renderiza a tela atual e o painel de inventário no DOM de forma segura (via APIs DOM + `textContent`), com suporte a interpolação `{{variavel}}`, múltiplos parágrafos (`string` ou `string[]`), formatação inline controlada (`**negrito**`, `*itálico*`, `` `código` ``), opções condicionais (`hide`/`disable`) e fallback para telas não encontradas.
 - `scripts/events.js` — Gerencia interações por delegação de eventos (`button[data-next-screen]`).
 - `scripts/validator.js` — Valida em runtime a estrutura de `project.json` e das telas carregadas (IDs duplicados, destinos quebrados, telas órfãs).
 - `scripts/utils.js` — Utilitários compartilhados (`readFromFile` via `fetch` com checagem de `response.ok` e `preloadImages`).
