@@ -21,6 +21,26 @@ const VALID_CONDITION_OPS = new Set([
 
 const VALID_CONDITION_MODES = new Set(["hide", "disable"]);
 
+const VALID_THEME_MODES = new Set(["light", "dark", "auto"]);
+const VALID_THEME_COLORS = new Set([
+    "bg",
+    "surface",
+    "surface_alt",
+    "header_bg",
+    "header_text",
+    "text",
+    "text_muted",
+    "accent",
+    "accent_hover",
+    "accent_text",
+    "border",
+]);
+const VALID_THEME_FONTS = new Set(["ui", "narrative"]);
+
+function isPlainObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
 export function validateStory(project, loadedEntries) {
     const errors = [];
     const warnings = [];
@@ -57,6 +77,27 @@ export function validateStory(project, loadedEntries) {
     ) {
         errors.push("project.json: 'show_inventory' deve ser booleano.");
     }
+
+    for (const boolField of ["autosave", "allow_undo", "show_history", "transitions"]) {
+        if (project[boolField] !== undefined && typeof project[boolField] !== "boolean") {
+            errors.push(`project.json: '${boolField}' deve ser booleano.`);
+        }
+    }
+
+    if (project.save_slots !== undefined) {
+        if (
+            typeof project.save_slots !== "number" ||
+            !Number.isInteger(project.save_slots) ||
+            project.save_slots < 1 ||
+            project.save_slots > 10
+        ) {
+            errors.push("project.json: 'save_slots' deve ser um inteiro entre 1 e 10.");
+        }
+    }
+
+    validateTypewriter(project.typewriter, "project.json", errors);
+    validateTheme(project.theme, errors);
+    validateProjectAudio(project.audio, errors);
 
     if (!Array.isArray(project.story_files) || project.story_files.length === 0) {
         errors.push("project.json deve declarar um array não vazio em 'story_files'.");
@@ -109,6 +150,8 @@ export function validateStory(project, loadedEntries) {
         }
 
         validateEffects(screen.effects, `cena "${screen.id}"`, errors);
+        validateTypewriter(screen.typewriter, `cena "${screen.id}"`, errors);
+        validateSceneAudio(screen.audio, `cena "${screen.id}"`, errors);
         screensById.set(screen.id, screen);
     }
 
@@ -140,6 +183,13 @@ export function validateStory(project, loadedEntries) {
                 !VALID_CONDITION_MODES.has(option.condition_mode)
             ) {
                 errors.push(`${ctx}: 'condition_mode' inválido ("${option.condition_mode}").`);
+            }
+
+            if (
+                option.sfx !== undefined &&
+                (typeof option.sfx !== "string" || option.sfx.trim() === "")
+            ) {
+                errors.push(`${ctx}: 'sfx' deve ser uma string não vazia.`);
             }
 
             validateEffects(option.effects, ctx, errors);
@@ -237,6 +287,121 @@ function validateConditions(conditions, context, errors) {
             errors.push(`${context} -> condition #${index + 1}: operador inválido "${condition.op}".`);
         }
     });
+}
+
+function validateTypewriter(typewriter, context, errors) {
+    if (typewriter === undefined) return;
+    if (typeof typewriter === "boolean") return;
+
+    if (!isPlainObject(typewriter)) {
+        errors.push(`${context}: 'typewriter' deve ser booleano ou objeto.`);
+        return;
+    }
+
+    if (typewriter.enabled !== undefined && typeof typewriter.enabled !== "boolean") {
+        errors.push(`${context}: 'typewriter.enabled' deve ser booleano.`);
+    }
+
+    if (typewriter.speed !== undefined) {
+        if (
+            typeof typewriter.speed !== "number" ||
+            Number.isNaN(typewriter.speed) ||
+            typewriter.speed < 5 ||
+            typewriter.speed > 200
+        ) {
+            errors.push(`${context}: 'typewriter.speed' deve ser um número entre 5 e 200.`);
+        }
+    }
+}
+
+function validateTheme(theme, errors) {
+    if (theme === undefined) return;
+    if (!isPlainObject(theme)) {
+        errors.push("project.json: 'theme' deve ser um objeto JSON.");
+        return;
+    }
+
+    if (theme.default_mode !== undefined && !VALID_THEME_MODES.has(theme.default_mode)) {
+        errors.push(
+            `project.json: 'theme.default_mode' inválido ("${theme.default_mode}"). Use "light", "dark" ou "auto".`
+        );
+    }
+
+    if (theme.allow_toggle !== undefined && typeof theme.allow_toggle !== "boolean") {
+        errors.push("project.json: 'theme.allow_toggle' deve ser booleano.");
+    }
+
+    for (const colorGroup of ["colors", "light", "dark"]) {
+        if (theme[colorGroup] === undefined) continue;
+        if (!isPlainObject(theme[colorGroup])) {
+            errors.push(`project.json: 'theme.${colorGroup}' deve ser um objeto JSON.`);
+            continue;
+        }
+        for (const [key, value] of Object.entries(theme[colorGroup])) {
+            if (!VALID_THEME_COLORS.has(key)) {
+                errors.push(`project.json: chave de cor desconhecida em 'theme.${colorGroup}': "${key}".`);
+            } else if (typeof value !== "string" || value.trim() === "") {
+                errors.push(`project.json: 'theme.${colorGroup}.${key}' deve ser uma string não vazia.`);
+            }
+        }
+    }
+
+    if (theme.fonts !== undefined) {
+        if (!isPlainObject(theme.fonts)) {
+            errors.push("project.json: 'theme.fonts' deve ser um objeto JSON.");
+        } else {
+            for (const [key, value] of Object.entries(theme.fonts)) {
+                if (!VALID_THEME_FONTS.has(key)) {
+                    errors.push(`project.json: chave de fonte desconhecida em 'theme.fonts': "${key}".`);
+                } else if (typeof value !== "string" || value.trim() === "") {
+                    errors.push(`project.json: 'theme.fonts.${key}' deve ser uma string não vazia.`);
+                }
+            }
+        }
+    }
+}
+
+function validateProjectAudio(audio, errors) {
+    if (audio === undefined) return;
+    if (!isPlainObject(audio)) {
+        errors.push("project.json: 'audio' deve ser um objeto JSON.");
+        return;
+    }
+
+    if (audio.bgm !== undefined && audio.bgm !== null && typeof audio.bgm !== "string") {
+        errors.push("project.json: 'audio.bgm' deve ser uma string ou null.");
+    }
+
+    if (audio.volume !== undefined) {
+        if (
+            typeof audio.volume !== "number" ||
+            Number.isNaN(audio.volume) ||
+            audio.volume < 0 ||
+            audio.volume > 1
+        ) {
+            errors.push("project.json: 'audio.volume' deve ser um número entre 0 e 1.");
+        }
+    }
+
+    if (audio.muted !== undefined && typeof audio.muted !== "boolean") {
+        errors.push("project.json: 'audio.muted' deve ser booleano.");
+    }
+}
+
+function validateSceneAudio(audio, context, errors) {
+    if (audio === undefined) return;
+    if (!isPlainObject(audio)) {
+        errors.push(`${context}: 'audio' deve ser um objeto JSON.`);
+        return;
+    }
+
+    if (audio.bgm !== undefined && audio.bgm !== null && typeof audio.bgm !== "string") {
+        errors.push(`${context}: 'audio.bgm' deve ser uma string ou null.`);
+    }
+
+    if (audio.sfx !== undefined && (typeof audio.sfx !== "string" || audio.sfx.trim() === "")) {
+        errors.push(`${context}: 'audio.sfx' deve ser uma string não vazia.`);
+    }
 }
 
 export function logValidationReport(report) {
