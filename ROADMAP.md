@@ -27,14 +27,14 @@ Este documento define o roadmap evolutivo do **AdventureForge**, partindo de um 
 
 ---
 
-## Fase 3 — Experiência do Jogador (UX & Apresentação)
+## Fase 3 — Experiência do Jogador (UX & Apresentação) — Concluída
 **Objetivo:** elevar a imersão, acessibilidade e polimento visual sem perder a leveza.
 
-- [ ] **Save / Load local (`localStorage`)**: salvamento automático do progresso, múltiplos slots e botão de reiniciar história.
-- [ ] **Histórico / Log da aventura**: opção para revisar decisões anteriores ou desfazer o último passo (quando permitido pelo projeto).
-- [ ] **Layout responsivo e temas CSS**: suporte a tema claro/escuro e personalização de cores/fontes via `project.json` (CSS Custom Properties).
-- [ ] **Acessibilidade e teclado**: navegação completa por teclado (atalhos numéricos `1`, `2`, `3` para escolhas, foco visível e atributos ARIA).
-- [ ] **Transições e áudio opcional**: fade suave entre cenas, efeito opcional de digitação (typewriter) e suporte a trilha/efeitos sonoros por cena.
+- [x] **Save / Load local (`localStorage`)**: salvamento automático do progresso (`autosave`), múltiplos slots manuais (`save_slots` via `scripts/storage.js`) e botão de reiniciar história com confirmação acessível.
+- [x] **Histórico / Log da aventura**: registro cronológico de decisões em modal (`show_history` via `scripts/history.js`) e opção de desfazer o último passo (`allow_undo`, botão `Desfazer` e atalho `Ctrl+Z`).
+- [x] **Layout responsivo e temas CSS**: suporte a tema claro/escuro (`scripts/theme.js`) e personalização de cores e fontes via `project.json` (`theme` com CSS Custom Properties `--af-*`).
+- [x] **Acessibilidade e teclado**: navegação completa por teclado (atalhos numéricos `1`–`9` para escolhas, setas, `Escape`, trap de foco em modais, foco visível `:focus-visible`, atributos ARIA e suporte a `prefers-reduced-motion`).
+- [x] **Transições e áudio opcional**: fade suave entre cenas (`transitions`), efeito opcional de digitação (`typewriter`) com skip instantâneo e suporte a trilha/efeitos sonoros por projeto, cena ou opção (`scripts/audio.js` com `bgm`, `sfx` e botão de mudo).
 
 ---
 

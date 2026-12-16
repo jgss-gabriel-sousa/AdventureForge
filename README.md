@@ -18,7 +18,12 @@
 - **State, effects, and conditional choices**: define `initial_state`, apply `effects` (`set`, `add`, `subtract`, `remove`, `add_item`, `remove_item`, `reset`) on scenes or options, and gate choices with `conditions` (`hide` or `disable`).
 - **Built-in inventory and text interpolation**: display collected items in the inventory bar and interpolate values with `{{variable}}` or `{{inventory}}` in titles, text, and option buttons.
 - **Multiple paragraphs and safe inline formatting**: `text` accepts a string (split on blank lines) or an array of strings, with safe support for `**bold**`, `*italic*`, and `` `code` ``.
-- **Automatic story validation**: runtime validation (`scripts/validator.js`) and CLI validation (`py tools/validate_story.py`) to catch invalid JSON, duplicate IDs, invalid effects/conditions, broken destinations, and orphan screens.
+- **Local Save / Load & Restart**: automatic progress saving (`autosave`), multiple manual save slots (`save_slots`), and an accessible restart confirmation dialog powered by `localStorage` (`scripts/storage.js`).
+- **Adventure Log & Undo**: chronological history modal (`show_history`) and step-by-step undo (`allow_undo`, toolbar button, and `Ctrl+Z` shortcut via `scripts/history.js`).
+- **Responsive layout & CSS themes**: light/dark theme toggle with persistence and customizable colors/fonts via `project.json` (`theme` mapped to `--af-*` CSS Custom Properties via `scripts/theme.js`).
+- **Keyboard navigation & accessibility**: numeric shortcuts (`1`–`9`) for visible choices, arrow-key focus cycling, modal focus trap, `:focus-visible` outlines, ARIA landmarks/live status announcements, and `prefers-reduced-motion` support.
+- **Smooth transitions, typewriter & optional audio**: CSS fade transitions (`transitions`), optional formatting-safe typewriter text effect (`typewriter`) with click/Space/Enter skip, and optional per-project/scene/option audio (`bgm`, `sfx`, built-in Web Audio `preset:*` cues, and mute toggle via `scripts/audio.js`).
+- **Automatic story validation**: runtime validation (`scripts/validator.js`) and CLI validation (`py tools/validate_story.py`) to catch invalid JSON, duplicate IDs, invalid effects/conditions/Phase 3 configs, broken destinations, and orphan screens.
 - **Parallel scene loading**: all story screens are loaded upfront via `Promise.all`.
 - **Per-scene image support**: optional scene illustrations with automatic image preloading.
 - **Safe rendering**: UI built with DOM APIs (`textContent`) and event delegation in ES Modules.
@@ -42,9 +47,13 @@ AdventureForge/
 ├── scripts/
 │   ├── main.js                 # Global state, navigation, and bootstrap
 │   ├── state.js                # Variables, effects, conditions, inventory, and interpolation
+│   ├── storage.js              # Local autosave, manual save slots, and user preferences
+│   ├── history.js              # Adventure decision log and undo snapshot stack
+│   ├── theme.js                # Light/dark theme management and CSS custom properties
+│   ├── audio.js                # Optional scene BGM, SFX, and Web Audio presets
 │   ├── setup.js                # Project, scene, and image loading
-│   ├── render.js               # Safe DOM rendering
-│   ├── events.js               # Navigation event delegation
+│   ├── render.js               # Safe DOM rendering, typewriter, toasts, and modals
+│   ├── events.js               # Delegated click and keyboard event handling
 │   ├── validator.js            # Runtime story integrity validator
 │   └── utils.js                # Utilities (JSON fetch and image preloading)
 ├── styles/
@@ -122,7 +131,9 @@ Each scene follows this format:
 | `text` | `string \| string[]` | Main narrative text (supports multiple paragraphs and `**bold**`, `*italic*`, `` `code` ``). |
 | `image` | `string` | URL or relative path to a scene image (optional; leave `""` if unused). |
 | `effects` | `array` | Effects automatically applied when entering the scene (optional). |
-| `options` | `array` | List of choices with `text`, `next_screen_id`, and optional `conditions`, `condition_mode` (`"hide"` \| `"disable"`), `disabled_text`, and `effects`. |
+| `typewriter` | `boolean \| object` | Optional per-scene override for the typewriter effect (`true`/`false` or `{ "enabled": true, "speed": 18 }`). |
+| `audio` | `object` | Optional per-scene audio (`{ "bgm": "path.mp3" \| null, "sfx": "path.mp3" \| "preset:fanfare" }`). |
+| `options` | `array` | List of choices with `text`, `next_screen_id`, and optional `conditions`, `condition_mode` (`"hide"` \| `"disable"`), `disabled_text`, `effects`, and `sfx`. |
 
 ### 3. State, Effects, Conditions, and Interpolation
 In `data/project.json`, you can declare `initial_state`, `initial_inventory`, and `show_inventory` (`true`/`false`). Inside scenes and options:
@@ -131,7 +142,16 @@ In `data/project.json`, you can declare `initial_state`, `initial_inventory`, an
 - **Effects (`effects`)**: `{ "op": "set" | "add" | "subtract" | "remove", "var": "...", "value": ... }`, `{ "op": "add_item" | "remove_item", "item": "..." }`, or `{ "op": "reset" }`.
 - **Conditions (`conditions`)**: `{ "var": "...", "op": "==" | "!=" | ">" | ">=" | "<" | "<=" | "truthy" | "falsy", "value": ... }`, `{ "has_item": "..." }`, or `{ "missing_item": "..." }`.
 
-### 4. Validate Your Story
+### 4. UX, Themes, Save/Load, Typewriter, and Audio
+In `data/project.json`, all Phase 3 UX options are additive and optional:
+
+- **Save/Load & History**: `autosave` (`true`), `save_slots` (`1`–`10`, default `3`), `allow_undo` (`true`), `show_history` (`true`).
+- **Themes**: `theme: { "default_mode": "light" | "dark" | "auto", "allow_toggle": true, "colors": { "accent": "#2d6a4f", ... }, "fonts": { "ui": "...", "narrative": "..." } }`.
+- **Transitions & Typewriter**: `transitions` (`true`), `typewriter` (`boolean` or `{ "enabled": true, "speed": 18 }`).
+- **Audio**: `audio: { "bgm": "...", "volume": 0.6, "muted": false }` at project level, `audio: { "bgm": ..., "sfx": ... }` per scene, and `sfx` per option (supports audio URLs/paths or built-in Web Audio presets such as `preset:pickup`, `preset:unlock`, `preset:fanfare`).
+- **Keyboard shortcuts**: `1`–`9` select visible choices, Arrow keys cycle choices, `Space`/`Enter`/`Escape` skip typewriter, `Ctrl+Z` undoes the last step, and `Escape` closes modals.
+
+### 5. Validate Your Story
 Before publishing or testing, run the CLI validator to make sure there is no invalid JSON, duplicate IDs, broken destinations, or orphan scenes:
 
 ```bash
