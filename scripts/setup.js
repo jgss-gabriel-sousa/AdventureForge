@@ -1,5 +1,8 @@
+import { initAudio } from "./audio.js";
+import { initHistory } from "./history.js";
 import { game } from "./main.js";
 import { initState } from "./state.js";
+import { initTheme } from "./theme.js";
 import { preloadImages, readFromFile } from "./utils.js";
 import { logValidationReport, validateStory } from "./validator.js";
 
@@ -9,7 +12,10 @@ export async function projectSetup() {
     game.project = project;
 
     navigatorSetup(project);
+    initTheme(project);
+    initAudio(project);
     initState(project);
+    initHistory();
 
     const loadedEntries = await storyFilesSetup(project);
 

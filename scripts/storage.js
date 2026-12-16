@@ -1,0 +1,188 @@
+import { game } from "./main.js";
+import { interpolateText } from "./state.js";
+
+const SAVE_VERSION = 1;
+const DEFAULT_SAVE_SLOTS = 3;
+const MIN_SAVE_SLOTS = 1;
+const MAX_SAVE_SLOTS = 10;
+
+const memoryFallback = new Map();
+
+function slugify(value) {
+    const normalized = String(value || "default")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    return normalized || "default";
+}
+
+export function getProjectStoragePrefix(project = game.project) {
+    const rawId = project?.id || project?.title || "default";
+    return `adventureforge:${slugify(rawId)}`;
+}
+
+function safeGet(key) {
+    try {
+        if (typeof window !== "undefined" && window.localStorage) {
+            const value = window.localStorage.getItem(key);
+            if (value !== null) return value;
+        }
+    } catch {
+        // Fallback to in-memory storage when localStorage is unavailable.
+    }
+    return memoryFallback.has(key) ? memoryFallback.get(key) : null;
+}
+
+function safeSet(key, value) {
+    memoryFallback.set(key, value);
+    try {
+        if (typeof window !== "undefined" && window.localStorage) {
+            window.localStorage.setItem(key, value);
+            return true;
+        }
+    } catch (error) {
+        console.warn("[AdventureForge Storage] Falha ao gravar no localStorage:", error);
+    }
+    return false;
+}
+
+function safeRemove(key) {
+    memoryFallback.delete(key);
+    try {
+        if (typeof window !== "undefined" && window.localStorage) {
+            window.localStorage.removeItem(key);
+        }
+    } catch (error) {
+        console.warn("[AdventureForge Storage] Falha ao remover do localStorage:", error);
+    }
+}
+
+function parseJson(raw) {
+    if (typeof raw !== "string" || raw.trim() === "") return null;
+    try {
+        return JSON.parse(raw);
+    } catch {
+        return null;
+    }
+}
+
+function isValidSavePayload(data) {
+    return (
+        data !== null &&
+        typeof data === "object" &&
+        !Array.isArray(data) &&
+        typeof data.actualScreen === "string" &&
+        data.actualScreen.trim() !== ""
+    );
+}
+
+export function getSaveSlotCount(project = game.project) {
+    const configured = project?.save_slots;
+    if (typeof configured === "number" && Number.isInteger(configured)) {
+        return Math.min(MAX_SAVE_SLOTS, Math.max(MIN_SAVE_SLOTS, configured));
+    }
+    return DEFAULT_SAVE_SLOTS;
+}
+
+export function buildSavePayload() {
+    const currentScreen = game.screens[game.actualScreen];
+    const screenTitle = currentScreen
+        ? interpolateText(currentScreen.title ?? game.actualScreen)
+        : String(game.actualScreen ?? "");
+
+    return {
+        version: SAVE_VERSION,
+        savedAt: new Date().toISOString(),
+        actualScreen: game.actualScreen,
+        screenTitle,
+        steps: Array.isArray(game.history) ? game.history.length : 0,
+        state: structuredClone(game.state ?? {}),
+        inventory: Array.isArray(game.inventory) ? [...game.inventory] : [],
+        history: Array.isArray(game.history) ? structuredClone(game.history) : [],
+        undoStack: Array.isArray(game.undoStack) ? structuredClone(game.undoStack) : [],
+    };
+}
+
+export function saveToAutoSave() {
+    if (game.project?.autosave === false) return false;
+    if (!game.actualScreen || !game.screens[game.actualScreen]) return false;
+
+    const payload = buildSavePayload();
+    const key = `${getProjectStoragePrefix()}:autosave`;
+    safeSet(key, JSON.stringify(payload));
+    return true;
+}
+
+export function loadAutoSave() {
+    const key = `${getProjectStoragePrefix()}:autosave`;
+    const parsed = parseJson(safeGet(key));
+    return isValidSavePayload(parsed) ? parsed : null;
+}
+
+export function clearAutoSave() {
+    const key = `${getProjectStoragePrefix()}:autosave`;
+    safeRemove(key);
+}
+
+export function saveToSlot(slotNumber) {
+    const slot = Number(slotNumber);
+    const maxSlots = getSaveSlotCount();
+    if (!Number.isInteger(slot) || slot < 1 || slot > maxSlots) return null;
+    if (!game.actualScreen || !game.screens[game.actualScreen]) return null;
+
+    const payload = buildSavePayload();
+    const key = `${getProjectStoragePrefix()}:slot:${slot}`;
+    safeSet(key, JSON.stringify(payload));
+    return payload;
+}
+
+export function loadFromSlot(slotNumber) {
+    const slot = Number(slotNumber);
+    const maxSlots = getSaveSlotCount();
+    if (!Number.isInteger(slot) || slot < 1 || slot > maxSlots) return null;
+
+    const key = `${getProjectStoragePrefix()}:slot:${slot}`;
+    const parsed = parseJson(safeGet(key));
+    return isValidSavePayload(parsed) ? parsed : null;
+}
+
+export function deleteSlot(slotNumber) {
+    const slot = Number(slotNumber);
+    const maxSlots = getSaveSlotCount();
+    if (!Number.isInteger(slot) || slot < 1 || slot > maxSlots) return false;
+
+    const key = `${getProjectStoragePrefix()}:slot:${slot}`;
+    safeRemove(key);
+    return true;
+}
+
+export function listSaveSlots() {
+    const count = getSaveSlotCount();
+    const slots = [];
+    for (let slot = 1; slot <= count; slot++) {
+        slots.push({
+            slot,
+            data: loadFromSlot(slot),
+        });
+    }
+    return slots;
+}
+
+export function loadPreferences(project = game.project) {
+    const key = `${getProjectStoragePrefix(project)}:prefs`;
+    const parsed = parseJson(safeGet(key));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed;
+    }
+    return {};
+}
+
+export function savePreferences(partialPrefs, project = game.project) {
+    const current = loadPreferences(project);
+    const merged = { ...current, ...partialPrefs };
+    const key = `${getProjectStoragePrefix(project)}:prefs`;
+    safeSet(key, JSON.stringify(merged));
+    return merged;
+}
