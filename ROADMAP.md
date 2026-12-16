@@ -38,6 +38,19 @@ Este documento define o roadmap evolutivo do **AdventureForge**, partindo de um 
 
 ---
 
+## Fase 3.5 — Polimento de UX, Fluxo Completo e Mídia
+**Objetivo:** fechar as lacunas de experiência entre o motor funcional e um jogo pronto para o jogador, estruturando o ciclo completo da aventura (menu inicial → gameplay com HUD e mídia → encerramento).
+
+- [ ] **Menu Inicial (Tela de Título)**: tela de abertura configurável via `project.json` (título, subtítulo/sinopse, imagem de capa e créditos) com ações **Continuar** (quando existir autosave com progresso), **Nova Aventura**, **Carregar Jogo**, **Finais Desbloqueados** e **Sobre / Controles**, além de botão para retornar ao menu na barra superior.
+- [ ] **Sistema de Encerramento e Modal de Final (`ending`)**: modelar finais como metadados nativos da cena JSON (`ending`: tipo, selo, título, resumo explicativo do desfecho e estatísticas da jornada), exibindo um **modal resumido de encerramento** com progresso de finais descobertos (persistido em `localStorage`) e botões de sistema (**Jogar Novamente**, **Desfazer Último Passo**, **Carregar Save**, **Ver Histórico** e **Menu Inicial**) — removendo controles como `"Jogar novamente"` das opções narrativas da história.
+- [ ] **Suporte Completo a Imagens e Ilustrações na História Base**: evoluir o suporte visual de cenas (`image` como string ou objeto com `src`, `alt`, `caption` e enquadramento), capa do projeto (`cover_image`), carregamento suave com fallback elegante em caso de erro (`onerror`), validação de caminhos locais em `tools/validate_story.py` e adição de ilustrações reais em `data/assets/images/` para a aventura base **O Farol de Valenmar**.
+- [ ] **Trilha Sonora Real, Áudio Ambiente e Controles de Som**: incorporar músicas/paisagens sonoras reais por área/cena na história base (`data/assets/audio/` e/ou camadas musicais ambientes contínuas via Web Audio API), **crossfade suave** na troca de `bgm`, controle de **volume** (slider persistido em `localStorage`), indicação discreta de autoplay bloqueado pelo navegador e validação de arquivos locais de áudio no CLI.
+- [ ] **Barra de Status / Atributos (`status_bar`) e Feedback de Consequências**: painel opcional configurável em `project.json` para exibir atributos do jogador (como `Origem`, `Energia`, `Pistas`, `Passos`) separados do texto narrativo, acompanhado de feedback visual sutil quando variáveis mudam ou itens entram/saem do inventário.
+- [ ] **Preferências de Leitura do Jogador**: painel/modal de configurações na barra superior para ajustar tamanho da fonte, velocidade ou ativação do efeito `typewriter`, volume do áudio e tema claro/escuro, com persistência em `localStorage`.
+- [ ] **Estados de Carregamento, Erros Amigáveis e Favicon**: tela de carregamento inicial, tratamento visual amigável para falhas de carregamento de JSON (incluindo detecção do protocolo `file://` com instruções de uso via servidor HTTP local, em vez de tela em branco) e inclusão de `favicon` real no `index.html` para eliminar o erro `404`.
+
+---
+
 ## Fase 4 — Ferramentas de Autoria (Forge)
 **Objetivo:** tornar a criação de histórias acessível mesmo para quem não edita JSON manualmente.
 
