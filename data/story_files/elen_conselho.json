@@ -1,0 +1,38 @@
+{
+    "id": "elen_conselho",
+    "title": "Conselhos à Luz de Âmbar",
+    "text": [
+        "Elen desenrola um mapa antigo da ilha sob a chama dourada. \"O **Cristal Resonante** que alimenta a lente foi levado para a **Cripta das Marés**, sob a Biblioteca Submersa\", explica ela.",
+        "\"A grade da cripta exige a **Chave de Obsidiana**, submersa no Poço das Marés. Se encontrar textos antigos lá embaixo, traga-os para mim — há segredos que apenas a voz humana desperta.\""
+    ],
+    "image": "",
+    "options": [
+        {
+            "text": "Alinhar sua Bússola de Latão ao mapa náutico (+1 Pista)",
+            "next_screen_id": "elen_conselho",
+            "sfx": "preset:pickup",
+            "conditions": [
+                { "has_item": "Bússola de Latão" },
+                { "var": "achou_mapa_mare", "op": "==", "value": false }
+            ],
+            "effects": [
+                { "op": "set", "var": "achou_mapa_mare", "value": true },
+                { "op": "add", "var": "pistas", "value": 1 }
+            ]
+        },
+        {
+            "text": "Retornar à Praça dos Relógios Parados",
+            "next_screen_id": "praca_nevoa",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Seguir direto para a Escadaria do Penhasco",
+            "next_screen_id": "escadaria_farol",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        }
+    ]
+}

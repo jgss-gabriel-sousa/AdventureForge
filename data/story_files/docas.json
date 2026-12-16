@@ -1,0 +1,49 @@
+{
+    "id": "docas",
+    "title": "Docas Quebradas",
+    "text": [
+        "Pranchas apodrecidas rangem sobre a maré baixa. Um **braseiro de ferro** ainda guarda brasas quentes junto a um abrigo de madeira, e um **esquife intacto** balança preso a uma argola enferrujada.",
+        "Sobre um barril virado, um caderno encadernado em couro seco aguarda leitura."
+    ],
+    "image": "",
+    "options": [
+        {
+            "text": "Ler o diário do último barqueiro (+1 Pista)",
+            "next_screen_id": "docas",
+            "sfx": "preset:pickup",
+            "conditions": [
+                { "var": "leu_diario_docas", "op": "==", "value": false }
+            ],
+            "effects": [
+                { "op": "set", "var": "leu_diario_docas", "value": true },
+                { "op": "add", "var": "pistas", "value": 1 }
+            ]
+        },
+        {
+            "text": "Aquecer-se junto ao braseiro (+1 Energia)",
+            "next_screen_id": "docas",
+            "conditions": [
+                { "var": "descansou_docas", "op": "==", "value": false }
+            ],
+            "effects": [
+                { "op": "set", "var": "descansou_docas", "value": true },
+                { "op": "add", "var": "energia", "value": 1 }
+            ]
+        },
+        {
+            "text": "Examinar o esquife para deixar a ilha",
+            "next_screen_id": "fuga_mar",
+            "sfx": "preset:step",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Voltar para a Praça dos Relógios Parados",
+            "next_screen_id": "praca_nevoa",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        }
+    ]
+}

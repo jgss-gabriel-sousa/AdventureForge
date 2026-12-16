@@ -1,0 +1,60 @@
+{
+    "id": "cripta",
+    "title": "Cripta das Marés",
+    "text": [
+        "Degraus estreitos conduzem a uma cripta silenciosa sustentada por colunas de basalto. No altar central flutua o **Cristal Resonante**, envolvido por uma **Sombra da Névoa** que sibilia ao sentir sua presença.",
+        "Você precisa decidir como atravessar a névoa viva até o altar (`Energia: {{energia}}`)."
+    ],
+    "image": "",
+    "options": [
+        {
+            "text": "Erguer a Lanterna de Âmbar para dissipar a Sombra (+1 Pista)",
+            "next_screen_id": "cripta",
+            "sfx": "preset:pickup",
+            "conditions": [
+                { "var": "pegou_cristal", "op": "==", "value": false },
+                { "has_item": "Lanterna de Âmbar" }
+            ],
+            "effects": [
+                { "op": "set", "var": "pegou_cristal", "value": true },
+                { "op": "add_item", "item": "Cristal Resonante" },
+                { "op": "add", "var": "pistas", "value": 1 }
+            ]
+        },
+        {
+            "text": "Enfrentar a Sombra com a Adaga de Prata (-1 Energia, +1 Coragem)",
+            "next_screen_id": "cripta",
+            "sfx": "preset:pickup",
+            "conditions": [
+                { "var": "pegou_cristal", "op": "==", "value": false },
+                { "has_item": "Adaga de Prata" }
+            ],
+            "effects": [
+                { "op": "subtract", "var": "energia", "value": 1 },
+                { "op": "set", "var": "pegou_cristal", "value": true },
+                { "op": "add_item", "item": "Cristal Resonante" },
+                { "op": "add", "var": "coragem", "value": 1 }
+            ]
+        },
+        {
+            "text": "Avançar às cegas através da névoa para arrancar o Cristal (-2 Energia)",
+            "next_screen_id": "cripta",
+            "sfx": "preset:step",
+            "conditions": [
+                { "var": "pegou_cristal", "op": "==", "value": false }
+            ],
+            "effects": [
+                { "op": "subtract", "var": "energia", "value": 2 },
+                { "op": "set", "var": "pegou_cristal", "value": true },
+                { "op": "add_item", "item": "Cristal Resonante" }
+            ]
+        },
+        {
+            "text": "Subir de volta para a Biblioteca Submersa",
+            "next_screen_id": "biblioteca",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        }
+    ]
+}

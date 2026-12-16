@@ -1,0 +1,57 @@
+{
+    "id": "poco_mare",
+    "title": "O Poço das Marés",
+    "text": [
+        "No centro desta câmara circular, águas gélidas giram em torno de um pedestal submerso. Sobre a pedra lisa repousa a **Chave de Obsidiana**, brilhando como vidro molhado.",
+        "A correnteza é cortante; mergulhar ali sem proteção certamente custará parte da sua **energia** (`{{energia}}` disponível)."
+    ],
+    "image": "",
+    "options": [
+        {
+            "text": "Usar o Frasco de Éter para congelar a superfície e apanhar a chave",
+            "next_screen_id": "poco_mare",
+            "sfx": "preset:pickup",
+            "conditions": [
+                { "has_item": "Frasco de Éter" },
+                { "var": "pegou_chave", "op": "==", "value": false }
+            ],
+            "effects": [
+                { "op": "remove_item", "item": "Frasco de Éter" },
+                { "op": "set", "var": "pegou_chave", "value": true },
+                { "op": "add_item", "item": "Chave de Obsidiana" }
+            ]
+        },
+        {
+            "text": "Mergulhar nas águas geladas para pegar a Chave de Obsidiana (-1 Energia)",
+            "next_screen_id": "poco_mare",
+            "sfx": "preset:pickup",
+            "conditions": [
+                { "var": "pegou_chave", "op": "==", "value": false },
+                { "var": "energia", "op": ">=", "value": 1 }
+            ],
+            "effects": [
+                { "op": "subtract", "var": "energia", "value": 1 },
+                { "op": "set", "var": "pegou_chave", "value": true },
+                { "op": "add_item", "item": "Chave de Obsidiana" }
+            ]
+        },
+        {
+            "text": "Exausto demais para mergulhar — retornar à Biblioteca",
+            "next_screen_id": "biblioteca",
+            "conditions": [
+                { "var": "pegou_chave", "op": "==", "value": false },
+                { "var": "energia", "op": "<=", "value": 0 }
+            ],
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Voltar à Biblioteca Submersa",
+            "next_screen_id": "biblioteca",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,61 @@
+{
+    "id": "cabana_elen",
+    "title": "Cabana da Cronista Elen",
+    "text": [
+        "O interior da cabana cheira a *cedro queimado* e pergaminho velho. **Elen**, a última cronista de Valenmar, ajusta os óculos ao vê-lo entrar e aponta para uma mesa coberta de cartas náuticas rasgadas.",
+        "\"O Farol não apagou por acaso\", diz ela, baixando a voz. \"A névoa responde ao cristal da lente — e sem luz, ninguém atravessa o canal inteiro.\""
+    ],
+    "image": "",
+    "effects": [
+        { "op": "set", "var": "visitou_cabana", "value": true }
+    ],
+    "options": [
+        {
+            "text": "Aceitar a Lanterna de Âmbar oferecida por Elen",
+            "next_screen_id": "elen_conselho",
+            "sfx": "preset:pickup",
+            "conditions": [
+                { "var": "pegou_lanterna", "op": "==", "value": false }
+            ],
+            "effects": [
+                { "op": "set", "var": "pegou_lanterna", "value": true },
+                { "op": "add_item", "item": "Lanterna de Âmbar" },
+                { "op": "add", "var": "confianca", "value": 1 }
+            ]
+        },
+        {
+            "text": "Mostrar o Pergaminho das Marés a Elen para tradução",
+            "next_screen_id": "elen_revelacao",
+            "sfx": "preset:unlock",
+            "conditions": [
+                { "has_item": "Pergaminho das Marés" },
+                { "var": "decifrou_runa", "op": "==", "value": false }
+            ],
+            "effects": [
+                { "op": "set", "var": "decifrou_runa", "value": true },
+                { "op": "set", "var": "sabe_acorde", "value": true },
+                { "op": "add", "var": "pistas", "value": 1 },
+                { "op": "add", "var": "confianca", "value": 2 }
+            ]
+        },
+        {
+            "text": "Compartilhar uma xícara de chá quente (+2 Energia)",
+            "next_screen_id": "elen_conselho",
+            "conditions": [
+                { "var": "usou_descanso", "op": "==", "value": false }
+            ],
+            "effects": [
+                { "op": "set", "var": "usou_descanso", "value": true },
+                { "op": "add", "var": "energia", "value": 2 },
+                { "op": "add", "var": "confianca", "value": 1 }
+            ]
+        },
+        {
+            "text": "Voltar para a Praça dos Relógios Parados",
+            "next_screen_id": "praca_nevoa",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        }
+    ]
+}

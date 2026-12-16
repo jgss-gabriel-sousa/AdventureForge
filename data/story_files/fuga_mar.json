@@ -1,0 +1,26 @@
+{
+    "id": "fuga_mar",
+    "title": "Na Borda do Canal",
+    "text": [
+        "Você solta parcialmente as amarras do esquife. A correnteza puxa o casco em direção ao canal aberto, onde a névoa se fecha como uma parede cinzenta.",
+        "Partir agora significa abandonar **Valenmar** e o mistério do Farol para trás."
+    ],
+    "image": "",
+    "options": [
+        {
+            "text": "Remar para longe da ilha e enfrentar o mar aberto",
+            "next_screen_id": "final_fuga",
+            "sfx": "preset:step",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Prender o esquife novamente e voltar às Docas",
+            "next_screen_id": "docas",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        }
+    ]
+}

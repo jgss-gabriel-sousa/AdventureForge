@@ -1,0 +1,55 @@
+{
+    "id": "camara_lente",
+    "title": "A Câmara da Lente",
+    "text": [
+        "No topo do **Farol de Valenmar**, uma imensa lente de cristal prismático domina a sala circular. No centro do mecanismo há um encaixe vazio, enquanto a névoa violeta pressiona os vitrais pelo lado de fora.",
+        "`Origem: {{origem}} | Pistas reunidas: {{pistas}} | Energia: {{energia}}`"
+    ],
+    "image": "",
+    "options": [
+        {
+            "text": "Encaixar o Cristal Resonante e entoar o Acorde das Marés",
+            "next_screen_id": "final_verdadeiro",
+            "sfx": "preset:unlock",
+            "conditions": [
+                { "has_item": "Cristal Resonante" },
+                { "var": "sabe_acorde", "op": "==", "value": true },
+                { "var": "pistas", "op": ">=", "value": 3 }
+            ],
+            "effects": [
+                { "op": "remove_item", "item": "Cristal Resonante" },
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Encaixar o Cristal Resonante na Lente para reacender o Farol",
+            "disabled_text": "Encaixar o Cristal Resonante na Lente (requer Cristal Resonante)",
+            "next_screen_id": "final_farol",
+            "sfx": "preset:unlock",
+            "condition_mode": "disable",
+            "conditions": [
+                { "has_item": "Cristal Resonante" }
+            ],
+            "effects": [
+                { "op": "remove_item", "item": "Cristal Resonante" },
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Forçar o mecanismo antigo sem o Cristal",
+            "next_screen_id": "final_nevoa",
+            "sfx": "preset:step",
+            "effects": [
+                { "op": "subtract", "var": "energia", "value": 2 },
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Descer a escadaria para se preparar melhor",
+            "next_screen_id": "escadaria_farol",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        }
+    ]
+}

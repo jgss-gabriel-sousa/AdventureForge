@@ -1,0 +1,31 @@
+{
+    "id": "escadaria_farol",
+    "title": "Escadaria do Penhasco",
+    "text": [
+        "Degraus talhados diretamente no penhasco sobem em espiral até a torre de pedra. O vento uiva entre as frestas, e cada lance exige fôlego firme (`Energia atual: {{energia}}`).",
+        "Acima da porta de bronze, a **Câmara da Lente** aguarda em silêncio."
+    ],
+    "image": "",
+    "options": [
+        {
+            "text": "Subir até a Câmara da Lente",
+            "disabled_text": "Subir até a Câmara da Lente (você está exausto — recupere Energia antes)",
+            "next_screen_id": "camara_lente",
+            "sfx": "preset:step",
+            "condition_mode": "disable",
+            "conditions": [
+                { "var": "energia", "op": ">=", "value": 1 }
+            ],
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Descer para a Praça dos Relógios Parados",
+            "next_screen_id": "praca_nevoa",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        }
+    ]
+}

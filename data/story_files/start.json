@@ -1,30 +1,42 @@
 {
     "id": "start",
-    "title": "Início",
+    "title": "O Cais da Névoa",
     "text": [
-        "Bem-vindo, **{{playerName}}**. Você desperta em uma **clareira silenciosa** no meio da floresta.",
-        "O vento balança as copas das árvores enquanto *duas trilhas* se abrem à sua frente. Passos dados até agora: `{{passos}}`."
+        "Seu barco raspa as tábuas úmidas de **Valenmar**, uma ilha esquecida no extremo do arquipélago. Uma *névoa violeta* se arrasta sobre as pedras negras enquanto o **Farol de Valenmar** — outrora o guardião da costa — ergue-se apagado contra o céu tempestuoso.",
+        "Os sinos do porto estão imóveis e o ar cheira a sal, ozônio e ferro antigo. Antes de subir até a vila, você confere seus pertences e recorda sua **origem**."
     ],
     "image": "",
     "options": [
         {
-            "text": "Ir para a esquerda (riacho)",
-            "next_screen_id": "left",
+            "text": "Assumir sua perícia de Cartógrafa (+1 Pista, Bússola de Latão)",
+            "next_screen_id": "praca_nevoa",
+            "sfx": "preset:pickup",
             "effects": [
+                { "op": "set", "var": "origem", "value": "Cartógrafa" },
+                { "op": "add", "var": "pistas", "value": 1 },
+                { "op": "add_item", "item": "Bússola de Latão" },
                 { "op": "add", "var": "passos", "value": 1 }
             ]
         },
         {
-            "text": "Ir para a direita (colina)",
-            "next_screen_id": "right",
+            "text": "Assumir sua perícia de Alquimista (+1 Energia, Frasco de Éter)",
+            "next_screen_id": "praca_nevoa",
+            "sfx": "preset:pickup",
             "effects": [
+                { "op": "set", "var": "origem", "value": "Alquimista" },
+                { "op": "add", "var": "energia", "value": 1 },
+                { "op": "add_item", "item": "Frasco de Éter" },
                 { "op": "add", "var": "passos", "value": 1 }
             ]
         },
         {
-            "text": "Seguir para o portão antigo",
-            "next_screen_id": "gate",
+            "text": "Assumir sua perícia de Batedor (+1 Coragem, Adaga de Prata)",
+            "next_screen_id": "praca_nevoa",
+            "sfx": "preset:pickup",
             "effects": [
+                { "op": "set", "var": "origem", "value": "Batedor" },
+                { "op": "add", "var": "coragem", "value": 1 },
+                { "op": "add_item", "item": "Adaga de Prata" },
                 { "op": "add", "var": "passos", "value": 1 }
             ]
         }

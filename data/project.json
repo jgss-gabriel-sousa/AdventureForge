@@ -1,12 +1,23 @@
 {
-    "title": "AdventureForge",
+    "title": "O Farol de Valenmar",
     "lang": "pt-BR",
     "story_files": [
         "start",
-        "left",
-        "right",
-        "gate",
-        "endgame"
+        "praca_nevoa",
+        "cabana_elen",
+        "elen_conselho",
+        "elen_revelacao",
+        "biblioteca",
+        "poco_mare",
+        "cripta",
+        "docas",
+        "fuga_mar",
+        "escadaria_farol",
+        "camara_lente",
+        "final_verdadeiro",
+        "final_farol",
+        "final_fuga",
+        "final_nevoa"
     ],
     "start_screen_id": "start",
     "show_inventory": true,
@@ -17,20 +28,60 @@
     "transitions": true,
     "typewriter": {
         "enabled": true,
-        "speed": 18
+        "speed": 16
     },
     "theme": {
-        "default_mode": "auto",
+        "default_mode": "dark",
         "allow_toggle": true,
-        "colors": {
-            "accent": "#2d6a4f",
-            "accent_hover": "#1b4332"
+        "light": {
+            "bg": "#f4efe6",
+            "surface": "#fbf8f1",
+            "surface_alt": "#e7dfd1",
+            "header_bg": "#1b3039",
+            "header_text": "#f7f3eb",
+            "text": "#231f1b",
+            "text_muted": "#62584d",
+            "accent": "#1e5f74",
+            "accent_hover": "#154656",
+            "accent_text": "#ffffff",
+            "border": "#d2c7b6"
+        },
+        "dark": {
+            "bg": "#0e141b",
+            "surface": "#16202a",
+            "surface_alt": "#1f2d3b",
+            "header_bg": "#090e13",
+            "header_text": "#f3ead8",
+            "text": "#e7e2d8",
+            "text_muted": "#9aa8b8",
+            "accent": "#c88a2e",
+            "accent_hover": "#dea042",
+            "accent_text": "#121519",
+            "border": "#2b3b4c"
+        },
+        "fonts": {
+            "ui": "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif",
+            "narrative": "Georgia, 'Times New Roman', serif"
         }
     },
     "initial_inventory": [],
     "initial_state": {
-        "playerName": "Viajante",
+        "origem": "Viajante",
+        "energia": 4,
+        "pistas": 0,
+        "coragem": 1,
+        "confianca": 0,
         "passos": 0,
-        "pegou_chave": false
+        "visitou_cabana": false,
+        "pegou_lanterna": false,
+        "usou_descanso": false,
+        "achou_mapa_mare": false,
+        "pegou_pergaminho": false,
+        "decifrou_runa": false,
+        "sabe_acorde": false,
+        "pegou_chave": false,
+        "pegou_cristal": false,
+        "leu_diario_docas": false,
+        "descansou_docas": false
     }
 }

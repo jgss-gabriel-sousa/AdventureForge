@@ -1,0 +1,52 @@
+{
+    "id": "biblioteca",
+    "title": "Biblioteca Submersa",
+    "text": [
+        "Água escura até os tornozelos reflete as abóbadas partidas da **Biblioteca Submersa**. Estantes de vidro selado ainda protegem alguns tomos raros da umidade.",
+        "Ao fundo, uma **grade de ferro forjado** bloqueia a descida para a **Cripta das Marés**. À sua direita, um arco leva ao **Poço das Marés**, onde a água pulsa em ritmo lento."
+    ],
+    "image": "",
+    "options": [
+        {
+            "text": "Recolher o Pergaminho das Marés da estante selada (+1 Pista)",
+            "next_screen_id": "biblioteca",
+            "sfx": "preset:pickup",
+            "conditions": [
+                { "var": "pegou_pergaminho", "op": "==", "value": false }
+            ],
+            "effects": [
+                { "op": "set", "var": "pegou_pergaminho", "value": true },
+                { "op": "add_item", "item": "Pergaminho das Marés" },
+                { "op": "add", "var": "pistas", "value": 1 }
+            ]
+        },
+        {
+            "text": "Investigar o Poço das Marés",
+            "next_screen_id": "poco_mare",
+            "sfx": "preset:step",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Destrancar a grade e descer à Cripta das Marés",
+            "disabled_text": "Destrancar a grade da Cripta (requer Chave de Obsidiana)",
+            "next_screen_id": "cripta",
+            "sfx": "preset:unlock",
+            "condition_mode": "disable",
+            "conditions": [
+                { "has_item": "Chave de Obsidiana" }
+            ],
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Voltar à Praça dos Relógios Parados",
+            "next_screen_id": "praca_nevoa",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        }
+    ]
+}

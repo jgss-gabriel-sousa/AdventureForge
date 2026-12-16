@@ -1,0 +1,22 @@
+{
+    "id": "final_farol",
+    "title": "Final da Vigília: A Chama Restaurada",
+    "text": [
+        "O **Cristal Resonante** desliza para o centro da lente com um estalo metálico. Um facho firme de luz âmbar rompe os vitrais e varre o arquipélago, abrindo uma trilha segura sobre as águas revoltas.",
+        "A névoa ainda ronda os penhascos distantes, guardando seus mistérios mais antigos, mas graças à sua jornada como **{{origem}}**, o **Farol de Valenmar** voltou a guiar os navegantes.",
+        "`Resumo — Pistas: {{pistas}} | Energia restante: {{energia}} | Passos: {{passos}}`"
+    ],
+    "image": "",
+    "audio": {
+        "sfx": "preset:fanfare"
+    },
+    "options": [
+        {
+            "text": "Jogar novamente",
+            "next_screen_id": "start",
+            "effects": [
+                { "op": "reset" }
+            ]
+        }
+    ]
+}

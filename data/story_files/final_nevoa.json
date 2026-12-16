@@ -1,0 +1,23 @@
+{
+    "id": "final_nevoa",
+    "title": "Final Sombrio: Engolido pela Névoa",
+    "text": [
+        "Sem o **Cristal Resonante**, as engrenagens antigas estalam sob seu esforço e se rompem em uma chuva de faíscas frias. Os vitrais escurecem e a névoa violeta invade a câmara, silenciando o último suspiro da torre.",
+        "Sua jornada como **{{origem}}** termina em silêncio — mas você ainda pode usar **Desfazer** (`Ctrl+Z`) para voltar um passo ou reiniciar a aventura.",
+        "`Resumo — Pistas: {{pistas}} | Passos: {{passos}}`"
+    ],
+    "image": "",
+    "typewriter": {
+        "enabled": true,
+        "speed": 26
+    },
+    "options": [
+        {
+            "text": "Recomeçar a jornada",
+            "next_screen_id": "start",
+            "effects": [
+                { "op": "reset" }
+            ]
+        }
+    ]
+}

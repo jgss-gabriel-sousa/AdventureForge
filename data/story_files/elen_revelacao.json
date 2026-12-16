@@ -1,0 +1,26 @@
+{
+    "id": "elen_revelacao",
+    "title": "O Verdadeiro Propósito do Farol",
+    "text": [
+        "Os olhos de Elen se arregalam ao percorrer as runas do **Pergaminho das Marés**. Com dedos trêmulos, ela traça uma sequência harmônica na margem do papel.",
+        "\"O Farol não é apenas uma chama\", revela a cronista. \"Quando o **Cristal Resonante** toca a lente, quem conhece o **Acorde das Marés** pode dissipar a névoa de toda a ilha de uma só vez. Guarde esta melodia na memória.\""
+    ],
+    "image": "",
+    "options": [
+        {
+            "text": "Partir imediatamente para a Escadaria do Penhasco",
+            "next_screen_id": "escadaria_farol",
+            "sfx": "preset:step",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        },
+        {
+            "text": "Voltar à Praça dos Relógios Parados",
+            "next_screen_id": "praca_nevoa",
+            "effects": [
+                { "op": "add", "var": "passos", "value": 1 }
+            ]
+        }
+    ]
+}

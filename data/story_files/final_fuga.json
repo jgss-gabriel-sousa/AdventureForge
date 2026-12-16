@@ -1,0 +1,22 @@
+{
+    "id": "final_fuga",
+    "title": "Final da Travessia: Além da Névoa",
+    "text": [
+        "Você afasta o esquife das docas e rema com força para longe dos rochedos. Aos poucos, a silhueta apagada do **Farol de Valenmar** desaparece atrás da cortina violeta.",
+        "Mesmo sem restaurar a chama, você sobreviveu à ilha como **{{origem}}**, levando consigo memórias e segredos (`{{inventory}}`) para contar em outros portos.",
+        "`Resumo — Pistas: {{pistas}} | Passos: {{passos}}`"
+    ],
+    "image": "",
+    "audio": {
+        "sfx": "preset:step"
+    },
+    "options": [
+        {
+            "text": "Retornar a Valenmar e tentar outro caminho",
+            "next_screen_id": "start",
+            "effects": [
+                { "op": "reset" }
+            ]
+        }
+    ]
+}
