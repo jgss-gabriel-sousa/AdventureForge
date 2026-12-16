@@ -6,6 +6,9 @@
         "Obrigado por jogar *AdventureForge*."
     ],
     "image": "",
+    "audio": {
+        "sfx": "preset:fanfare"
+    },
     "options": [
         {
             "text": "Jogar novamente",

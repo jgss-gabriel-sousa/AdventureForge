@@ -10,6 +10,7 @@
         {
             "text": "Pegar a Chave de Ferro",
             "next_screen_id": "left",
+            "sfx": "preset:pickup",
             "conditions": [
                 { "var": "pegou_chave", "op": "==", "value": false }
             ],

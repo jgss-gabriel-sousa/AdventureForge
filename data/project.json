@@ -10,6 +10,23 @@
     ],
     "start_screen_id": "start",
     "show_inventory": true,
+    "autosave": true,
+    "save_slots": 3,
+    "allow_undo": true,
+    "show_history": true,
+    "transitions": true,
+    "typewriter": {
+        "enabled": true,
+        "speed": 18
+    },
+    "theme": {
+        "default_mode": "auto",
+        "allow_toggle": true,
+        "colors": {
+            "accent": "#2d6a4f",
+            "accent_hover": "#1b4332"
+        }
+    },
     "initial_inventory": [],
     "initial_state": {
         "playerName": "Viajante",
