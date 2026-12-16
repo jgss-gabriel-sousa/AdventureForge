@@ -38,12 +38,23 @@ AdventureForge/
 ├── index.html                  # Application entry point
 ├── data/
 │   ├── project.json            # Game metadata and scene registry
-│   └── story_files/            # Individual story scenes
+│   └── story_files/            # Individual story scenes (O Farol de Valenmar)
 │       ├── start.json
-│       ├── left.json
-│       ├── right.json
-│       ├── gate.json
-│       └── endgame.json
+│       ├── praca_nevoa.json
+│       ├── cabana_elen.json
+│       ├── elen_conselho.json
+│       ├── elen_revelacao.json
+│       ├── biblioteca.json
+│       ├── poco_mare.json
+│       ├── cripta.json
+│       ├── docas.json
+│       ├── fuga_mar.json
+│       ├── escadaria_farol.json
+│       ├── camara_lente.json
+│       ├── final_verdadeiro.json
+│       ├── final_farol.json
+│       ├── final_fuga.json
+│       └── final_nevoa.json
 ├── scripts/
 │   ├── main.js                 # Global state, navigation, and bootstrap
 │   ├── state.js                # Variables, effects, conditions, inventory, and interpolation
