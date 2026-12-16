@@ -17,7 +17,7 @@ Use o padrão **Conventional Commits** (`<tipo>(<escopo opcional>): <descrição
 - `chore`: tarefas de manutenção, configuração, `.gitignore`, `.agents/`.
 
 ### Escopos sugeridos no AdventureForge
-- `engine` (`index.html`, `scripts/main.js`, `scripts/setup.js`, `scripts/render.js`, `scripts/events.js`, `scripts/utils.js`)
+- `engine` (`index.html`, `scripts/main.js`, `scripts/state.js`, `scripts/storage.js`, `scripts/history.js`, `scripts/theme.js`, `scripts/audio.js`, `scripts/setup.js`, `scripts/render.js`, `scripts/events.js`, `scripts/utils.js`)
 - `validator` (`scripts/validator.js`, `tools/validate_story.py`)
 - `story` (`data/project.json`, `data/story_files/*.json`)
 - `styles` (`styles/`)

@@ -7,15 +7,19 @@ AdventureForge é uma engine leve de ficção interativa / aventura em texto exe
 - `index.html` — Ponto de entrada; carrega `styles/main.css` e `scripts/main.js` (`type="module"`).
 - `data/project.json` — Metadados do jogo (`title`, `lang`, lista `story_files` e `start_screen_id`).
 - `data/story_files/*.json` — Arquivos individuais de tela/cena da história.
-- `scripts/main.js` — Mantém o estado global exportado (`game`: `screens`, `project`, `actualScreen`, `state`, `inventory`), orquestra `navigateTo` (aplicando `effects` de opção e de cena antes de renderizar), registra eventos (`setupEvents`) e inicializa o jogo (`projectSetup`).
+- `scripts/main.js` — Mantém o estado global exportado (`game`: `screens`, `project`, `actualScreen`, `state`, `inventory`, `history`, `undoStack`, `themeMode`, `audioMuted`), orquestra `navigateTo`, `startNewGame`, `restoreSaveData`, `undoLastStep` e `restartGame`, registra eventos (`setupEvents`) e inicializa o jogo (`projectSetup`).
 - `scripts/state.js` — Gerencia `game.state` e `game.inventory` (`initState`, `resetState`, `applyEffects`, `evaluateConditions`, `interpolateText`).
-- `scripts/setup.js` — Carrega `project.json`, inicializa estado/inventário, configura `document.title` e `lang`, carrega todas as telas em `game.screens`, executa `validateStory` e pré-carrega imagens.
-- `scripts/render.js` — Renderiza a tela atual e o painel de inventário no DOM de forma segura (via APIs DOM + `textContent`), com suporte a interpolação `{{variavel}}`, múltiplos parágrafos (`string` ou `string[]`), formatação inline controlada (`**negrito**`, `*itálico*`, `` `código` ``), opções condicionais (`hide`/`disable`) e fallback para telas não encontradas.
-- `scripts/events.js` — Gerencia interações por delegação de eventos (`button[data-next-screen]`).
-- `scripts/validator.js` — Valida em runtime a estrutura de `project.json` e das telas carregadas (IDs duplicados, destinos quebrados, telas órfãs).
+- `scripts/storage.js` — Gerencia persistência local (`localStorage` com fallback em memória): autosave, múltiplos slots (`save_slots`) e preferências de tema/áudio por projeto.
+- `scripts/history.js` — Gerencia o log cronológico da aventura (`game.history`) e a pilha de desfazer (`game.undoStack`, respeitando `allow_undo`).
+- `scripts/theme.js` — Aplica tema claro/escuro (`data-theme`) e variáveis CSS customizadas (`--af-*`) a partir de `project.json` (`theme`).
+- `scripts/audio.js` — Gerencia trilha de fundo (`bgm`) em loop contínuo, efeitos sonoros (`sfx`) e presets sintetizados via Web Audio API (`preset:*`) com controle de mudo.
+- `scripts/setup.js` — Carrega `project.json`, inicializa tema, áudio, estado/inventário e histórico, configura `document.title` e `lang`, carrega todas as telas em `game.screens`, executa `validateStory` e pré-carrega imagens.
+- `scripts/render.js` — Renderiza a interface persistente (header com toolbar, inventário, narrativa com múltiplos parágrafos, formatação inline, fade e typewriter seguro, escolhas numeradas, toasts `aria-live` e modais acessíveis de Saves, Histórico e Reinício).
+- `scripts/events.js` — Centraliza delegação de eventos de clique (`data-next-screen`, `data-action`) e teclado (atalhos `1`–`9`, setas, `Ctrl+Z`, `Escape`, trap de foco em modais).
+- `scripts/validator.js` — Valida em runtime a estrutura de `project.json` (incluindo `theme`, `audio`, `typewriter`, `save_slots`, flags de UX) e das telas carregadas (IDs duplicados, destinos quebrados, telas órfãs).
 - `scripts/utils.js` — Utilitários compartilhados (`readFromFile` via `fetch` com checagem de `response.ok` e `preloadImages`).
 - `tools/validate_story.py` — Script CLI sem dependências (Python 3) para validar toda a pasta `data/`.
-- `styles/main.css` — Estilos globais da interface (`header`, `main`, `main img`, `footer`, `button`).
+- `styles/main.css` — Layout responsivo, temas claro/escuro via CSS Custom Properties (`--af-*`), transições, foco visível e estilos dos modais.
 
 ## Contratos de Dados
 
