@@ -22,8 +22,14 @@
 - **Adventure Log & Undo**: chronological history modal (`show_history`) and step-by-step undo (`allow_undo`, toolbar button, and `Ctrl+Z` shortcut via `scripts/history.js`).
 - **Responsive layout & CSS themes**: light/dark theme toggle with persistence and customizable colors/fonts via `project.json` (`theme` mapped to `--af-*` CSS Custom Properties via `scripts/theme.js`).
 - **Keyboard navigation & accessibility**: numeric shortcuts (`1`–`9`) for visible choices, arrow-key focus cycling, modal focus trap, `:focus-visible` outlines, ARIA landmarks/live status announcements, and `prefers-reduced-motion` support.
-- **Smooth transitions, typewriter & optional audio**: CSS fade transitions (`transitions`), optional formatting-safe typewriter text effect (`typewriter`) with click/Space/Enter skip, and optional per-project/scene/option audio (`bgm`, `sfx`, built-in Web Audio `preset:*` cues, and mute toggle via `scripts/audio.js`).
-- **Automatic story validation**: runtime validation (`scripts/validator.js`) and CLI validation (`py tools/validate_story.py`) to catch invalid JSON, duplicate IDs, invalid effects/conditions/Phase 3 configs, broken destinations, and orphan screens.
+- **Title screen & complete game loop**: configurable opening screen (`title_screen`, `cover_image`, `subtitle`, `synopsis`, `credits`) with **Continue**, **New Adventure**, **Load Game**, **Unlocked Endings**, and **About / Controls**, plus a **Menu** button in the gameplay toolbar.
+- **Native endings & summary modal (`ending`)**: model story endings as structured metadata (`type`, `badge`, `title`, `summary`, `stats`), automatically tracking discovered endings in `localStorage` and showing an ending summary modal with system actions (**Play Again**, **Undo**, **Load Save**, **History**, **Title Menu**).
+- **Status bar & consequence feedback (`status_bar`)**: optional HUD strip displaying player attributes separate from narrative prose, with subtle visual feedback pills when tracked variables or inventory items change.
+- **Reading & audio preferences**: persistent settings modal (`scripts/preferences.js`) for narrative font size, typewriter toggle/speed, audio volume slider, mute, and light/dark theme.
+- **Smooth transitions, typewriter & optional audio**: CSS fade transitions (`transitions`), optional formatting-safe typewriter text effect (`typewriter`) with click/Space/Enter skip, smooth BGM crossfade (`bgm` files, `ambient:*` Web Audio layers), autoplay-blocked indicator, `sfx` (`preset:*` or audio files), and mute/volume controls (`scripts/audio.js`).
+- **Rich scene illustrations & graceful fallbacks**: `image` supports strings or `{ src, alt, caption, fit, position }` objects with smooth loading, preloading, and error fallback cards.
+- **Loading & friendly error states**: boot spinner, `file://` protocol detection with local HTTP server instructions, and real `favicon.svg` / `favicon.ico` assets.
+- **Automatic story validation**: runtime validation (`scripts/validator.js`) and CLI validation (`py tools/validate_story.py`) to catch invalid JSON, duplicate IDs, broken destinations, orphan screens, and missing local image/audio files.
 - **Parallel scene loading**: all story screens are loaded upfront via `Promise.all`.
 - **Per-scene image support**: optional scene illustrations with automatic image preloading.
 - **Safe rendering**: UI built with DOM APIs (`textContent`) and event delegation in ES Modules.
@@ -36,8 +42,12 @@
 ```text
 AdventureForge/
 ├── index.html                  # Application entry point
+├── favicon.svg / favicon.ico   # Browser tab icons
 ├── data/
-│   ├── project.json            # Game metadata and scene registry
+│   ├── project.json            # Game metadata, title screen, status bar, and scene registry
+│   ├── assets/
+│   │   ├── images/             # Cover and scene illustrations
+│   │   └── audio/              # Seamless ambient BGM tracks
 │   └── story_files/            # Individual story scenes (O Farol de Valenmar)
 │       ├── start.json
 │       ├── praca_nevoa.json
@@ -56,9 +66,10 @@ AdventureForge/
 │       ├── final_fuga.json
 │       └── final_nevoa.json
 ├── scripts/
-│   ├── main.js                 # Global state, navigation, and bootstrap
+│   ├── main.js                 # Global state, navigation, title/ending flow, and bootstrap
+│   ├── preferences.js          # Reading preferences (font size, typewriter override/speed)
 │   ├── state.js                # Variables, effects, conditions, inventory, and interpolation
-│   ├── storage.js              # Local autosave, manual save slots, and user preferences
+│   ├── storage.js              # Local autosave, manual save slots, endings, and preferences
 │   ├── history.js              # Adventure decision log and undo snapshot stack
 │   ├── theme.js                # Light/dark theme management and CSS custom properties
 │   ├── audio.js                # Optional scene BGM, SFX, and Web Audio presets
