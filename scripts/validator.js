@@ -80,7 +80,7 @@ export function validateStory(project, loadedEntries) {
         errors.push("project.json: 'show_inventory' deve ser booleano.");
     }
 
-    for (const boolField of ["autosave", "allow_undo", "show_history", "transitions"]) {
+    for (const boolField of ["autosave", "allow_undo", "show_history", "transitions", "debug"]) {
         if (project[boolField] !== undefined && typeof project[boolField] !== "boolean") {
             errors.push(`project.json: '${boolField}' deve ser booleano.`);
         }

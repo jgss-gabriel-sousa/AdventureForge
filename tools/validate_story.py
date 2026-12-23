@@ -359,7 +359,7 @@ def validate_data_dir(data_dir: Path) -> tuple[list[str], list[str], int]:
     if "show_inventory" in project and not isinstance(project["show_inventory"], bool):
         errors.append("project.json: 'show_inventory' deve ser booleano.")
 
-    for bool_field in ("autosave", "allow_undo", "show_history", "transitions"):
+    for bool_field in ("autosave", "allow_undo", "show_history", "transitions", "debug"):
         if bool_field in project and not isinstance(project[bool_field], bool):
             errors.append(f"project.json: '{bool_field}' deve ser booleano.")
 
