@@ -183,6 +183,17 @@ export function setupEvents(handlers) {
                 case "reload-page":
                     window.location.reload();
                     return;
+                case "toggle-debug":
+                    if (isModalOpen()) closeModal();
+                    actions.onToggleDebug?.();
+                    return;
+                case "open-graph":
+                    if (isModalOpen()) closeModal();
+                    actions.onOpenGraph?.();
+                    return;
+                case "open-studio":
+                    window.open("./studio.html", "_blank", "noopener");
+                    return;
                 default:
                     return;
             }
@@ -235,8 +246,18 @@ export function setupEvents(handlers) {
             return;
         }
 
-        if (game.view !== "playing") return;
         if (isEditableTarget(event.target)) return;
+        if (event.target instanceof Element && event.target.closest("#debug-panel")) return;
+
+        if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey) {
+            if (event.key.toLowerCase() === "d") {
+                event.preventDefault();
+                actions.onToggleDebug?.();
+            }
+            return;
+        }
+
+        if (game.view !== "playing") return;
 
         if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
             if (event.key.toLowerCase() === "z") {

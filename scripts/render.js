@@ -1,4 +1,6 @@
 import { getVolume } from "./audio.js";
+import { ensureDebugMount, isDebugEnabled, isDebugOpen } from "./debug.js";
+import { renderStoryGraph } from "./graph.js";
 import { canUndo, isUndoAllowed } from "./history.js";
 import { game } from "./main.js";
 import {
@@ -22,6 +24,7 @@ let shell = null;
 let toastTimer = null;
 let endingModalTimer = null;
 let activeModalType = null;
+let activeGraphController = null;
 let modalTriggerElement = null;
 let typewriterState = null;
 
@@ -108,7 +111,7 @@ function ensureShell() {
     modalRoot.className = "modal-root";
     modalRoot.hidden = true;
 
-    document.body.replaceChildren(appShell, toastRegion, modalRoot);
+    document.body.replaceChildren(appShell, ensureDebugMount(), toastRegion, modalRoot);
 
     shell = {
         appShell,
@@ -341,6 +344,21 @@ export function refreshToolbar() {
         fragment.appendChild(autoplayBtn);
     }
 
+    if (isDebugEnabled()) {
+        fragment.appendChild(
+            createToolbarButton("Grafo", "open-graph", {
+                haspopup: "dialog",
+                title: "Visualizar mapa em grafo das cenas",
+            })
+        );
+        fragment.appendChild(
+            createToolbarButton("Debug", "toggle-debug", {
+                pressed: isDebugOpen(),
+                title: "Alternar Inspetor Debug (Ctrl+Shift+D)",
+            })
+        );
+    }
+
     ui.toolbar.replaceChildren(fragment);
 }
 
@@ -401,6 +419,21 @@ export function renderTitleScreen() {
 
     const autoplayBtn = buildAutoplayButton();
     if (autoplayBtn) utilityBar.appendChild(autoplayBtn);
+
+    if (isDebugEnabled()) {
+        utilityBar.appendChild(
+            createToolbarButton("Grafo", "open-graph", {
+                haspopup: "dialog",
+                title: "Visualizar mapa em grafo das cenas",
+            })
+        );
+        utilityBar.appendChild(
+            createToolbarButton("Debug", "toggle-debug", {
+                pressed: isDebugOpen(),
+                title: "Alternar Inspetor Debug (Ctrl+Shift+D)",
+            })
+        );
+    }
 
     utilityBar.appendChild(
         createToolbarButton("Ajustes", "open-settings", {
@@ -564,7 +597,7 @@ export function renderTitleScreen() {
     modalRoot.className = "modal-root";
     modalRoot.hidden = true;
 
-    document.body.replaceChildren(root, toastRegion, modalRoot);
+    document.body.replaceChildren(root, ensureDebugMount(), toastRegion, modalRoot);
 
     shell = {
         toastRegion,
@@ -1246,6 +1279,11 @@ export function isModalOpen() {
 export function closeModal() {
     cancelEndingModalTimer();
 
+    if (activeGraphController) {
+        activeGraphController.destroy();
+        activeGraphController = null;
+    }
+
     const modalRoot = shell?.modalRoot || document.getElementById("modal-root");
     if (!modalRoot || activeModalType === null) return;
 
@@ -1852,6 +1890,7 @@ export function openAboutModal() {
         ["Setas", "Navegar entre as opções disponíveis"],
         ["Espaço / Enter", "Concluir o efeito de digitação imediatamente"],
         ["Ctrl + Z", "Desfazer o último passo (quando permitido)"],
+        ["Ctrl + Shift + D", "Abrir/fechar Inspetor Debug"],
         ["Esc", "Fechar janelas modais ou concluir digitação"],
     ];
 
@@ -1878,6 +1917,18 @@ export function openAboutModal() {
         p.textContent = credits;
         container.appendChild(p);
     }
+
+    const studioRow = document.createElement("div");
+    studioRow.className = "about-studio-row";
+
+    const studioLink = document.createElement("a");
+    studioLink.href = "./studio.html";
+    studioLink.target = "_blank";
+    studioLink.rel = "noopener";
+    studioLink.className = "modal-btn";
+    studioLink.textContent = "Abrir AdventureForge Studio";
+    studioRow.appendChild(studioLink);
+    container.appendChild(studioRow);
 
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
@@ -2054,6 +2105,40 @@ export function openSettingsModal() {
         container.appendChild(themeGroup);
     }
 
+    // Forge Authoring Tools Group
+    const forgeGroup = document.createElement("div");
+    forgeGroup.className = "settings-group";
+
+    const forgeLabel = document.createElement("span");
+    forgeLabel.className = "settings-label";
+    forgeLabel.textContent = "Ferramentas de Autoria (Forge)";
+
+    const forgeActions = document.createElement("div");
+    forgeActions.className = "settings-forge-actions";
+
+    const debugBtn = document.createElement("button");
+    debugBtn.type = "button";
+    debugBtn.className = "modal-btn";
+    debugBtn.dataset.action = "toggle-debug";
+    debugBtn.textContent = isDebugOpen() ? "Fechar Inspetor Debug" : "Abrir Inspetor Debug";
+
+    const graphBtn = document.createElement("button");
+    graphBtn.type = "button";
+    graphBtn.className = "modal-btn";
+    graphBtn.dataset.action = "open-graph";
+    graphBtn.textContent = "Mapa em Grafo";
+
+    const studioLink = document.createElement("a");
+    studioLink.href = "./studio.html";
+    studioLink.target = "_blank";
+    studioLink.rel = "noopener";
+    studioLink.className = "modal-btn";
+    studioLink.textContent = "AdventureForge Studio";
+
+    forgeActions.append(debugBtn, graphBtn, studioLink);
+    forgeGroup.append(forgeLabel, forgeActions);
+    container.appendChild(forgeGroup);
+
     const resetBtn = document.createElement("button");
     resetBtn.type = "button";
     resetBtn.className = "modal-btn";
@@ -2067,6 +2152,33 @@ export function openSettingsModal() {
     closeBtn.textContent = "Concluir";
 
     openModal("settings", "Preferências de Leitura e Áudio", container, [resetBtn, closeBtn]);
+}
+
+export function openGraphModal({ onJumpToScreen = null } = {}) {
+    const container = document.createElement("div");
+    container.className = "graph-modal-host";
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "modal-btn";
+    closeBtn.dataset.action = "close-modal";
+    closeBtn.textContent = "Fechar";
+
+    openModal("graph", "Mapa da História (Grafo)", container, [closeBtn], {
+        dialogClass: "modal-dialog-wide",
+    });
+
+    activeGraphController = renderStoryGraph(container, {
+        project: game.project,
+        screens: game.screens,
+        currentScreenId: game.view === "playing" ? game.actualScreen : null,
+        selectedScreenId: game.actualScreen || game.project?.start_screen_id,
+        mode: "player",
+        onActionNode: screenId => {
+            closeModal();
+            onJumpToScreen?.(screenId);
+        },
+    });
 }
 
 function formatSaveMeta(saveData) {

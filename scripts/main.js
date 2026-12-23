@@ -8,6 +8,12 @@ import {
     toggleMute,
     unlockAudio,
 } from "./audio.js";
+import {
+    initDebugMode,
+    setDebugHandlers,
+    syncDebugPanel,
+    toggleDebugPanel,
+} from "./debug.js";
 import { setupEvents } from "./events.js";
 import {
     initHistory,
@@ -23,6 +29,7 @@ import {
     closeModal,
     isModalOpen,
     isTitleScreenEnabled,
+    openGraphModal,
     openSavesModal,
     openSettingsModal,
     refreshAudioIndicators,
@@ -33,7 +40,7 @@ import {
     renderTitleScreen,
     showToast,
 } from "./render.js";
-import { projectSetup } from "./setup.js";
+import { initLoadedProject, projectSetup } from "./setup.js";
 import { applyEffects, resetState } from "./state.js";
 import {
     clearAutoSave,
@@ -44,6 +51,7 @@ import {
     recordUnlockedEnding,
     saveToAutoSave,
     saveToSlot,
+    setStorageMemoryOnly,
 } from "./storage.js";
 import { setThemeMode, toggleTheme } from "./theme.js";
 
@@ -60,6 +68,10 @@ export const game = {
     audioMuted: false,
     audioVolume: 0.6,
     audioAutoplayBlocked: false,
+    debugEnabled: false,
+    debugOpen: false,
+    previewMode: false,
+    validationReport: null,
     preferences: {
         fontSize: "md",
         typewriterEnabled: null,
@@ -96,6 +108,7 @@ export function showTitleScreen() {
         setBgm(titleBgm);
     }
     renderTitleScreen();
+    syncDebugPanel();
 }
 
 export function continueGame() {
@@ -171,6 +184,45 @@ export function navigateTo(screenID, navOptions = null) {
     if (targetScreen) {
         saveToAutoSave();
     }
+    syncDebugPanel();
+}
+
+export function jumpToScreen(screenId, { applyEffects: shouldApply = false } = {}) {
+    const targetScreen = game.screens?.[screenId];
+    if (!targetScreen) {
+        showToast(`Cena "${screenId}" não encontrada.`);
+        return false;
+    }
+
+    const previousScreenId = game.actualScreen;
+    if (game.view === "playing" && previousScreenId && game.screens[previousScreenId]) {
+        pushUndoSnapshot();
+    }
+
+    let changes = [];
+    if (shouldApply && targetScreen.effects) {
+        changes = applyEffects(targetScreen.effects);
+    }
+
+    recordHistoryStep({
+        screenId,
+        choiceText: "[Debug] Salto direto",
+        fromScreenId: previousScreenId,
+    });
+
+    applySceneAudio(targetScreen, { playSfx: false });
+    render(screenId, { typewriter: false, changes });
+    saveToAutoSave();
+    syncDebugPanel();
+    return true;
+}
+
+export function refreshAfterDebugMutation() {
+    if (game.view === "playing" && game.actualScreen && game.screens[game.actualScreen]) {
+        render(game.actualScreen, { typewriter: false, focusMain: false });
+        saveToAutoSave();
+    }
+    syncDebugPanel();
 }
 
 export function startNewGame({ announce = false } = {}) {
@@ -200,6 +252,7 @@ export function startNewGame({ announce = false } = {}) {
     if (announce) {
         showToast("História reiniciada.");
     }
+    syncDebugPanel();
 }
 
 export function restoreSaveData(saveData, { label = null } = {}) {
@@ -230,6 +283,7 @@ export function restoreSaveData(saveData, { label = null } = {}) {
     if (label) {
         showToast(label);
     }
+    syncDebugPanel();
     return true;
 }
 
@@ -240,6 +294,7 @@ export function undoLastStep() {
     applySceneAudio(game.screens[game.actualScreen], { playSfx: false });
     render(game.actualScreen, { typewriter: false });
     saveToAutoSave();
+    syncDebugPanel();
     showToast("Último passo desfeito.");
     return true;
 }
@@ -358,6 +413,30 @@ setAudioStateListener(() => {
     refreshAudioIndicators();
 });
 
+function handleOpenGraph() {
+    openGraphModal({
+        onJumpToScreen: screenId => jumpToScreen(screenId, { applyEffects: false }),
+    });
+}
+
+function handleToggleDebug() {
+    const isOpen = toggleDebugPanel();
+    showToast(isOpen ? "Inspetor Debug aberto." : "Inspetor Debug fechado.");
+}
+
+setDebugHandlers({
+    onJumpToScreen: (screenId, opts) => jumpToScreen(screenId, opts),
+    onStateMutated: refreshAfterDebugMutation,
+    onOpenGraph: handleOpenGraph,
+    onToggleChrome: () => {
+        if (game.view === "title") {
+            renderTitleScreen();
+        } else if (game.view === "playing") {
+            refreshToolbar();
+        }
+    },
+});
+
 setupEvents({
     onNavigate: navigateTo,
     onOpenMenu: showTitleScreen,
@@ -377,30 +456,107 @@ setupEvents({
     onSetTypewriterSpeed: handleSetTypewriterSpeed,
     onSetVolume: handleSetVolume,
     onResetPreferences: handleResetPreferences,
+    onToggleDebug: handleToggleDebug,
+    onOpenGraph: handleOpenGraph,
 });
 
-renderLoading("Carregando aventura...");
+function startFromLoadedProject({ startScreenId = null, showTitle = false } = {}) {
+    initDebugMode(game.project);
 
-projectSetup()
-    .then(() => {
-        if (isTitleScreenEnabled(game.project)) {
-            showTitleScreen();
+    if (showTitle && isTitleScreenEnabled(game.project)) {
+        showTitleScreen();
+        return;
+    }
+
+    if (startScreenId && game.screens[startScreenId]) {
+        resetState();
+        initHistory();
+        resetAudioForProject(game.project);
+        const target = game.screens[startScreenId];
+        const changes = target?.effects ? applyEffects(target.effects) : [];
+        game.actualScreen = startScreenId;
+        recordHistoryStep({ screenId: startScreenId });
+        applySceneAudio(target, { playSfx: false });
+        render(startScreenId, { typewriter: false, changes });
+        syncDebugPanel();
+        return;
+    }
+
+    if (isTitleScreenEnabled(game.project)) {
+        showTitleScreen();
+        return;
+    }
+
+    if (game.project.autosave !== false) {
+        const autoSave = loadAutoSave();
+        if (autoSave && game.screens[autoSave.actualScreen]) {
+            const hasProgress = hasAutoSaveProgress(autoSave, game.project);
+            restoreSaveData(autoSave, {
+                label: hasProgress ? "Progresso restaurado automaticamente." : null,
+            });
             return;
         }
+    }
+    startNewGame({ announce: false });
+}
 
-        if (game.project.autosave !== false) {
-            const autoSave = loadAutoSave();
-            if (autoSave && game.screens[autoSave.actualScreen]) {
-                const hasProgress = hasAutoSaveProgress(autoSave, game.project);
-                restoreSaveData(autoSave, {
-                    label: hasProgress ? "Progresso restaurado automaticamente." : null,
-                });
-                return;
+const isStudioPreview =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("preview") === "studio";
+
+if (isStudioPreview) {
+    setStorageMemoryOnly(true);
+    game.previewMode = true;
+    renderLoading("Aguardando dados do AdventureForge Studio...");
+
+    let fallbackTimer = null;
+
+    window.addEventListener("message", event => {
+        if (event.origin !== window.location.origin) return;
+        const payload = event.data;
+        if (!payload || typeof payload !== "object") return;
+
+        if (payload.type === "af-preview-load" && payload.project && payload.screens) {
+            if (fallbackTimer !== null) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
             }
+            const entries = Object.entries(payload.screens).map(([id, screen]) => ({
+                file: id,
+                screen,
+            }));
+            initLoadedProject(payload.project, entries);
+            startFromLoadedProject({
+                startScreenId: payload.startScreenId || null,
+                showTitle: Boolean(payload.showTitle),
+            });
+        } else if (payload.type === "af-preview-toggle-debug") {
+            handleToggleDebug();
         }
-        startNewGame({ announce: false });
-    })
-    .catch(error => {
-        console.error("Falha ao inicializar o jogo:", error);
-        renderLoadError(error);
     });
+
+    if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "af-preview-ready" }, window.location.origin);
+        fallbackTimer = setTimeout(() => {
+            fallbackTimer = null;
+            if (!game.project?.story_files) {
+                projectSetup()
+                    .then(() => startFromLoadedProject())
+                    .catch(error => renderLoadError(error));
+            }
+        }, 1500);
+    } else {
+        projectSetup()
+            .then(() => startFromLoadedProject())
+            .catch(error => renderLoadError(error));
+    }
+} else {
+    renderLoading("Carregando aventura...");
+
+    projectSetup()
+        .then(() => startFromLoadedProject())
+        .catch(error => {
+            console.error("Falha ao inicializar o jogo:", error);
+            renderLoadError(error);
+        });
+}

@@ -7,6 +7,15 @@ const MIN_SAVE_SLOTS = 1;
 const MAX_SAVE_SLOTS = 10;
 
 const memoryFallback = new Map();
+let memoryOnly = false;
+
+export function setStorageMemoryOnly(enabled) {
+    memoryOnly = Boolean(enabled);
+}
+
+export function isStorageMemoryOnly() {
+    return memoryOnly;
+}
 
 function slugify(value) {
     const normalized = String(value || "default")
@@ -24,19 +33,24 @@ export function getProjectStoragePrefix(project = game.project) {
 }
 
 function safeGet(key) {
-    try {
-        if (typeof window !== "undefined" && window.localStorage) {
-            const value = window.localStorage.getItem(key);
-            if (value !== null) return value;
+    if (!memoryOnly) {
+        try {
+            if (typeof window !== "undefined" && window.localStorage) {
+                const value = window.localStorage.getItem(key);
+                if (value !== null) return value;
+            }
+        } catch {
+            // Fallback to in-memory storage when localStorage is unavailable.
         }
-    } catch {
-        // Fallback to in-memory storage when localStorage is unavailable.
     }
     return memoryFallback.has(key) ? memoryFallback.get(key) : null;
 }
 
 function safeSet(key, value) {
     memoryFallback.set(key, value);
+    if (memoryOnly) {
+        return true;
+    }
     try {
         if (typeof window !== "undefined" && window.localStorage) {
             window.localStorage.setItem(key, value);
@@ -50,6 +64,9 @@ function safeSet(key, value) {
 
 function safeRemove(key) {
     memoryFallback.delete(key);
+    if (memoryOnly) {
+        return;
+    }
     try {
         if (typeof window !== "undefined" && window.localStorage) {
             window.localStorage.removeItem(key);

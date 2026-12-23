@@ -7,9 +7,8 @@ import { initTheme } from "./theme.js";
 import { normalizeImageConfig, preloadImages, readFromFile } from "./utils.js";
 import { logValidationReport, validateStory } from "./validator.js";
 
-export async function projectSetup() {
-    const project = await readFromFile("./data/project.json");
-
+export function initLoadedProject(project, loadedEntries = []) {
+    game.screens = {};
     game.project = project;
 
     navigatorSetup(project);
@@ -19,12 +18,26 @@ export async function projectSetup() {
     initState(project);
     initHistory();
 
-    const loadedEntries = await storyFilesSetup(project);
+    loadedEntries.forEach(({ screen }) => {
+        if (screen?.id && !game.screens[screen.id]) {
+            game.screens[screen.id] = screen;
+        }
+    });
+
+    game.actualScreen = project.start_screen_id;
 
     const report = validateStory(project, loadedEntries);
+    game.validationReport = report;
     logValidationReport(report);
 
     imageFilesSetup(project);
+    return report;
+}
+
+export async function projectSetup() {
+    const project = await readFromFile("./data/project.json");
+    const loadedEntries = await storyFilesSetup(project);
+    return initLoadedProject(project, loadedEntries);
 }
 
 export function navigatorSetup(project) {
@@ -40,15 +53,7 @@ async function storyFilesSetup(project) {
         return { file, screen };
     });
 
-    const entries = await Promise.all(promises);
-    entries.forEach(({ screen }) => {
-        if (screen?.id && !game.screens[screen.id]) {
-            game.screens[screen.id] = screen;
-        }
-    });
-
-    game.actualScreen = project.start_screen_id;
-    return entries;
+    return Promise.all(promises);
 }
 
 function imageFilesSetup(project) {
