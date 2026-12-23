@@ -3,12 +3,13 @@
 
 Verifica:
 - Sintaxe JSON válida em data/project.json e data/story_files/*.json
-- Configuração de initial_state, initial_inventory e show_inventory
+- Configuração de initial_state, initial_inventory, show_inventory, title_screen, status_bar
 - Arquivos ausentes ou não registrados em project.json
 - IDs duplicados e campos obrigatórios (id, title, text, options)
-- Efeitos (effects) e condições (conditions, condition_mode)
+- Efeitos (effects), condições (conditions, condition_mode) e finais (ending)
 - Destinos quebrados (next_screen_id / destiny)
 - Telas órfãs (inalcançáveis a partir de start_screen_id)
+- Existência no disco de caminhos locais de imagens e áudio
 """
 
 from collections import deque
@@ -34,10 +35,35 @@ VALID_THEME_COLORS = {
     "border",
 }
 VALID_THEME_FONTS = {"ui", "narrative"}
+VALID_IMAGE_FITS = {"cover", "contain"}
+VALID_ENDING_TYPES = {"true", "secret", "good", "neutral", "bad"}
 
 
 def is_number(value) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def is_local_media_path(raw: str) -> bool:
+    trimmed = raw.strip()
+    if not trimmed:
+        return False
+    lower = trimmed.lower()
+    if lower.startswith(("http://", "https://", "data:", "preset:", "ambient:")):
+        return False
+    return True
+
+
+def check_local_asset(project_root: Path, rel_path: str, context: str, errors: list[str]) -> None:
+    if not is_local_media_path(rel_path):
+        return
+    clean = rel_path.strip()
+    if clean.startswith("./"):
+        clean = clean[2:]
+    elif clean.startswith("/"):
+        clean = clean[1:]
+    target = (project_root / clean).resolve()
+    if not target.is_file():
+        errors.append(f"{context}: arquivo local não encontrado ({rel_path!r}).")
 
 
 def load_json(path: Path, errors: list[str]):
@@ -48,6 +74,116 @@ def load_json(path: Path, errors: list[str]):
     except json.JSONDecodeError as exc:
         errors.append(f"JSON inválido em {path}: linha {exc.lineno}, coluna {exc.colno} ({exc.msg})")
     return None
+
+
+def validate_image_field(image, context: str, project_root: Path, errors: list[str]) -> None:
+    if image is None:
+        return
+    if isinstance(image, str):
+        check_local_asset(project_root, image, context, errors)
+        return
+    if not isinstance(image, dict):
+        errors.append(f"{context}: deve ser string, null ou objeto {{ src, alt?, caption?, fit?, position? }}.")
+        return
+
+    src = image.get("src")
+    if not isinstance(src, str) or not src.strip():
+        errors.append(f"{context}: objeto de imagem exige campo 'src' não vazio.")
+    else:
+        check_local_asset(project_root, src, context, errors)
+
+    if "alt" in image and not isinstance(image["alt"], str):
+        errors.append(f"{context}: 'alt' deve ser string.")
+    if "caption" in image and not isinstance(image["caption"], str):
+        errors.append(f"{context}: 'caption' deve ser string.")
+    if "fit" in image and image["fit"] not in VALID_IMAGE_FITS:
+        errors.append(f"{context}: 'fit' inválido ({image['fit']!r}). Use 'cover' ou 'contain'.")
+    if "position" in image and not isinstance(image["position"], str):
+        errors.append(f"{context}: 'position' deve ser string.")
+
+
+def validate_title_screen(title_screen, project_root: Path, errors: list[str]) -> None:
+    if title_screen is None or isinstance(title_screen, bool):
+        return
+    if not isinstance(title_screen, dict):
+        errors.append("project.json: 'title_screen' deve ser booleano ou objeto JSON.")
+        return
+
+    if "enabled" in title_screen and not isinstance(title_screen["enabled"], bool):
+        errors.append("project.json: 'title_screen.enabled' deve ser booleano.")
+    for field in ("subtitle", "synopsis", "credits"):
+        if field in title_screen and not isinstance(title_screen[field], str):
+            errors.append(f"project.json: 'title_screen.{field}' deve ser string.")
+    if "bgm" in title_screen and title_screen["bgm"] is not None:
+        if not isinstance(title_screen["bgm"], str):
+            errors.append("project.json: 'title_screen.bgm' deve ser string ou null.")
+        else:
+            check_local_asset(project_root, title_screen["bgm"], "project.json -> title_screen.bgm", errors)
+    if "cover_image" in title_screen:
+        validate_image_field(
+            title_screen["cover_image"],
+            "project.json -> title_screen.cover_image",
+            project_root,
+            errors,
+        )
+
+
+def validate_status_bar(status_bar, errors: list[str]) -> None:
+    if status_bar is None:
+        return
+    items = None
+    if isinstance(status_bar, list):
+        items = status_bar
+    elif isinstance(status_bar, dict):
+        if "enabled" in status_bar and not isinstance(status_bar["enabled"], bool):
+            errors.append("project.json: 'status_bar.enabled' deve ser booleano.")
+        if "items" in status_bar:
+            if not isinstance(status_bar["items"], list):
+                errors.append("project.json: 'status_bar.items' deve ser um array.")
+                return
+            items = status_bar["items"]
+    else:
+        errors.append("project.json: 'status_bar' deve ser um array ou objeto { enabled?, items? }.")
+        return
+
+    if items is None:
+        return
+    for idx, item in enumerate(items):
+        ctx = f"project.json -> status_bar[{idx}]"
+        if not isinstance(item, dict):
+            errors.append(f"{ctx}: deve ser um objeto.")
+            continue
+        var_name = item.get("var")
+        if not isinstance(var_name, str) or not var_name.strip():
+            errors.append(f"{ctx}: exige campo 'var' (string não vazia).")
+        for str_field in ("label", "prefix", "suffix", "icon"):
+            if str_field in item and not isinstance(item[str_field], str):
+                errors.append(f"{ctx}: '{str_field}' deve ser string.")
+        if "max" in item and not is_number(item["max"]):
+            errors.append(f"{ctx}: 'max' deve ser numérico.")
+
+
+def validate_ending(ending, context: str, errors: list[str]) -> None:
+    if ending is None or isinstance(ending, bool):
+        return
+    if not isinstance(ending, dict):
+        errors.append(f"{context}: 'ending' deve ser booleano ou objeto JSON.")
+        return
+
+    if "type" in ending and ending["type"] not in VALID_ENDING_TYPES:
+        errors.append(
+            f"{context}: 'ending.type' inválido ({ending['type']!r}). Use true, secret, good, neutral ou bad."
+        )
+    for str_field in ("id", "badge", "title", "summary"):
+        if str_field in ending and not isinstance(ending[str_field], str):
+            errors.append(f"{context}: 'ending.{str_field}' deve ser string.")
+    if "stats" in ending:
+        if not isinstance(ending["stats"], list):
+            errors.append(f"{context}: 'ending.stats' deve ser um array.")
+        else:
+            for idx, stat in enumerate(ending["stats"]):
+                if not isinstance(stat, dict):
+                    errors.append(f"{context}: 'ending.stats[{idx}]' deve ser um objeto.")
 
 
 def validate_effects(effects, context: str, errors: list[str]) -> None:
@@ -156,15 +292,18 @@ def validate_theme(theme, errors: list[str]) -> None:
                     errors.append(f"project.json: 'theme.fonts.{key}' deve ser uma string não vazia.")
 
 
-def validate_project_audio(audio, errors: list[str]) -> None:
+def validate_project_audio(audio, project_root: Path, errors: list[str]) -> None:
     if audio is None:
         return
     if not isinstance(audio, dict):
         errors.append("project.json: 'audio' deve ser um objeto JSON.")
         return
 
-    if "bgm" in audio and audio["bgm"] is not None and not isinstance(audio["bgm"], str):
-        errors.append("project.json: 'audio.bgm' deve ser uma string ou null.")
+    if "bgm" in audio and audio["bgm"] is not None:
+        if not isinstance(audio["bgm"], str):
+            errors.append("project.json: 'audio.bgm' deve ser uma string ou null.")
+        else:
+            check_local_asset(project_root, audio["bgm"], "project.json -> audio.bgm", errors)
 
     if "volume" in audio:
         vol = audio["volume"]
@@ -175,25 +314,31 @@ def validate_project_audio(audio, errors: list[str]) -> None:
         errors.append("project.json: 'audio.muted' deve ser booleano.")
 
 
-def validate_scene_audio(audio, context: str, errors: list[str]) -> None:
+def validate_scene_audio(audio, context: str, project_root: Path, errors: list[str]) -> None:
     if audio is None:
         return
     if not isinstance(audio, dict):
         errors.append(f"{context}: 'audio' deve ser um objeto JSON.")
         return
 
-    if "bgm" in audio and audio["bgm"] is not None and not isinstance(audio["bgm"], str):
-        errors.append(f"{context}: 'audio.bgm' deve ser uma string ou null.")
+    if "bgm" in audio and audio["bgm"] is not None:
+        if not isinstance(audio["bgm"], str):
+            errors.append(f"{context}: 'audio.bgm' deve ser uma string ou null.")
+        else:
+            check_local_asset(project_root, audio["bgm"], f"{context} -> audio.bgm", errors)
 
     if "sfx" in audio:
         if not isinstance(audio["sfx"], str) or not audio["sfx"].strip():
             errors.append(f"{context}: 'audio.sfx' deve ser uma string não vazia.")
+        else:
+            check_local_asset(project_root, audio["sfx"], f"{context} -> audio.sfx", errors)
 
 
 def validate_data_dir(data_dir: Path) -> tuple[list[str], list[str], int]:
     errors: list[str] = []
     warnings: list[str] = []
 
+    project_root = data_dir.parent
     project_path = data_dir / "project.json"
     story_dir = data_dir / "story_files"
 
@@ -218,17 +363,27 @@ def validate_data_dir(data_dir: Path) -> tuple[list[str], list[str], int]:
         if bool_field in project and not isinstance(project[bool_field], bool):
             errors.append(f"project.json: '{bool_field}' deve ser booleano.")
 
+    for text_field in ("subtitle", "synopsis", "credits"):
+        if text_field in project and not isinstance(project[text_field], str):
+            errors.append(f"project.json: '{text_field}' deve ser uma string.")
+
     if "save_slots" in project:
         slots = project["save_slots"]
         if not isinstance(slots, int) or isinstance(slots, bool) or slots < 1 or slots > 10:
             errors.append("project.json: 'save_slots' deve ser um inteiro entre 1 e 10.")
 
+    if "cover_image" in project:
+        validate_image_field(project["cover_image"], "project.json -> cover_image", project_root, errors)
+    if "title_screen" in project:
+        validate_title_screen(project["title_screen"], project_root, errors)
+    if "status_bar" in project:
+        validate_status_bar(project["status_bar"], errors)
     if "typewriter" in project:
         validate_typewriter(project["typewriter"], "project.json", errors)
     if "theme" in project:
         validate_theme(project["theme"], errors)
     if "audio" in project:
-        validate_project_audio(project["audio"], errors)
+        validate_project_audio(project["audio"], project_root, errors)
 
     story_files = project.get("story_files")
     if not isinstance(story_files, list) or len(story_files) == 0:
@@ -288,11 +443,21 @@ def validate_data_dir(data_dir: Path) -> tuple[list[str], list[str], int]:
         if not isinstance(options, list):
             errors.append(f"Cena '{screen_id}' possui 'options' inválido (esperado array).")
 
+        if "image" in screen:
+            validate_image_field(screen["image"], f"cena '{screen_id}' -> image", project_root, errors)
+        if "ending" in screen:
+            validate_ending(screen["ending"], f"cena '{screen_id}'", errors)
         validate_effects(screen.get("effects"), f"cena '{screen_id}'", errors)
         if "typewriter" in screen:
             validate_typewriter(screen["typewriter"], f"cena '{screen_id}'", errors)
         if "audio" in screen:
-            validate_scene_audio(screen["audio"], f"cena '{screen_id}'", errors)
+            validate_scene_audio(screen["audio"], f"cena '{screen_id}'", project_root, errors)
+
+        if isinstance(options, list) and len(options) == 0 and not screen.get("ending"):
+            warnings.append(
+                f"Cena '{screen_id}' não possui opções e não declara 'ending' (possível beco sem saída)."
+            )
+
         screens[screen_id] = screen
 
     start_id = project.get("start_screen_id")
@@ -322,6 +487,8 @@ def validate_data_dir(data_dir: Path) -> tuple[list[str], list[str], int]:
             if "sfx" in opt:
                 if not isinstance(opt["sfx"], str) or not opt["sfx"].strip():
                     errors.append(f"{ctx}: 'sfx' deve ser uma string não vazia.")
+                else:
+                    check_local_asset(project_root, opt["sfx"], f"{ctx} -> sfx", errors)
 
             validate_effects(opt.get("effects"), ctx, errors)
             validate_conditions(opt.get("conditions"), ctx, errors)

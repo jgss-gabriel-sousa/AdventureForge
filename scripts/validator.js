@@ -36,6 +36,8 @@ const VALID_THEME_COLORS = new Set([
     "border",
 ]);
 const VALID_THEME_FONTS = new Set(["ui", "narrative"]);
+const VALID_IMAGE_FITS = new Set(["cover", "contain"]);
+const VALID_ENDING_TYPES = new Set(["true", "secret", "good", "neutral", "bad"]);
 
 function isPlainObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -84,6 +86,12 @@ export function validateStory(project, loadedEntries) {
         }
     }
 
+    for (const textField of ["subtitle", "synopsis", "credits"]) {
+        if (project[textField] !== undefined && typeof project[textField] !== "string") {
+            errors.push(`project.json: '${textField}' deve ser uma string.`);
+        }
+    }
+
     if (project.save_slots !== undefined) {
         if (
             typeof project.save_slots !== "number" ||
@@ -95,6 +103,9 @@ export function validateStory(project, loadedEntries) {
         }
     }
 
+    validateImageField(project.cover_image, "project.json -> cover_image", errors);
+    validateTitleScreen(project.title_screen, errors);
+    validateStatusBar(project.status_bar, errors);
     validateTypewriter(project.typewriter, "project.json", errors);
     validateTheme(project.theme, errors);
     validateProjectAudio(project.audio, errors);
@@ -149,9 +160,18 @@ export function validateStory(project, loadedEntries) {
             errors.push(`Cena "${screen.id}" possui "options" inválido (esperado array).`);
         }
 
+        validateImageField(screen.image, `cena "${screen.id}" -> image`, errors);
+        validateEnding(screen.ending, `cena "${screen.id}"`, errors);
         validateEffects(screen.effects, `cena "${screen.id}"`, errors);
         validateTypewriter(screen.typewriter, `cena "${screen.id}"`, errors);
         validateSceneAudio(screen.audio, `cena "${screen.id}"`, errors);
+
+        if (Array.isArray(screen.options) && screen.options.length === 0 && !screen.ending) {
+            warnings.push(
+                `Cena "${screen.id}" não possui opções e não declara "ending" (possível beco sem saída).`
+            );
+        }
+
         screensById.set(screen.id, screen);
     }
 
@@ -228,6 +248,128 @@ export function validateStory(project, loadedEntries) {
         errors,
         warnings,
     };
+}
+
+function validateImageField(image, context, errors) {
+    if (image === undefined || image === null) return;
+    if (typeof image === "string") return;
+
+    if (!isPlainObject(image)) {
+        errors.push(`${context}: deve ser string, null ou objeto { src, alt?, caption?, fit?, position? }.`);
+        return;
+    }
+
+    if (typeof image.src !== "string" || image.src.trim() === "") {
+        errors.push(`${context}: objeto de imagem exige campo 'src' não vazio.`);
+    }
+    if (image.alt !== undefined && typeof image.alt !== "string") {
+        errors.push(`${context}: 'alt' deve ser string.`);
+    }
+    if (image.caption !== undefined && typeof image.caption !== "string") {
+        errors.push(`${context}: 'caption' deve ser string.`);
+    }
+    if (image.fit !== undefined && !VALID_IMAGE_FITS.has(image.fit)) {
+        errors.push(`${context}: 'fit' inválido ("${image.fit}"). Use "cover" ou "contain".`);
+    }
+    if (image.position !== undefined && typeof image.position !== "string") {
+        errors.push(`${context}: 'position' deve ser string.`);
+    }
+}
+
+function validateTitleScreen(titleScreen, errors) {
+    if (titleScreen === undefined || typeof titleScreen === "boolean") return;
+    if (!isPlainObject(titleScreen)) {
+        errors.push("project.json: 'title_screen' deve ser booleano ou objeto JSON.");
+        return;
+    }
+
+    if (titleScreen.enabled !== undefined && typeof titleScreen.enabled !== "boolean") {
+        errors.push("project.json: 'title_screen.enabled' deve ser booleano.");
+    }
+    for (const field of ["subtitle", "synopsis", "credits"]) {
+        if (titleScreen[field] !== undefined && typeof titleScreen[field] !== "string") {
+            errors.push(`project.json: 'title_screen.${field}' deve ser string.`);
+        }
+    }
+    if (titleScreen.bgm !== undefined && titleScreen.bgm !== null && typeof titleScreen.bgm !== "string") {
+        errors.push("project.json: 'title_screen.bgm' deve ser string ou null.");
+    }
+    validateImageField(titleScreen.cover_image, "project.json -> title_screen.cover_image", errors);
+}
+
+function validateStatusBar(statusBar, errors) {
+    if (statusBar === undefined) return;
+    let items = null;
+
+    if (Array.isArray(statusBar)) {
+        items = statusBar;
+    } else if (isPlainObject(statusBar)) {
+        if (statusBar.enabled !== undefined && typeof statusBar.enabled !== "boolean") {
+            errors.push("project.json: 'status_bar.enabled' deve ser booleano.");
+        }
+        if (statusBar.items !== undefined) {
+            if (!Array.isArray(statusBar.items)) {
+                errors.push("project.json: 'status_bar.items' deve ser um array.");
+                return;
+            }
+            items = statusBar.items;
+        }
+    } else {
+        errors.push("project.json: 'status_bar' deve ser um array ou objeto { enabled?, items? }.");
+        return;
+    }
+
+    if (!items) return;
+    items.forEach((item, index) => {
+        const ctx = `project.json -> status_bar[${index}]`;
+        if (!isPlainObject(item)) {
+            errors.push(`${ctx}: deve ser um objeto.`);
+            return;
+        }
+        if (typeof item.var !== "string" || item.var.trim() === "") {
+            errors.push(`${ctx}: exige campo 'var' (string não vazia).`);
+        }
+        for (const strField of ["label", "prefix", "suffix", "icon"]) {
+            if (item[strField] !== undefined && typeof item[strField] !== "string") {
+                errors.push(`${ctx}: '${strField}' deve ser string.`);
+            }
+        }
+        if (item.max !== undefined && (typeof item.max !== "number" || Number.isNaN(item.max))) {
+            errors.push(`${ctx}: 'max' deve ser numérico.`);
+        }
+    });
+}
+
+function validateEnding(ending, context, errors) {
+    if (ending === undefined || typeof ending === "boolean") return;
+    if (!isPlainObject(ending)) {
+        errors.push(`${context}: 'ending' deve ser booleano ou objeto JSON.`);
+        return;
+    }
+
+    if (ending.type !== undefined && !VALID_ENDING_TYPES.has(ending.type)) {
+        errors.push(
+            `${context}: 'ending.type' inválido ("${ending.type}"). Use true, secret, good, neutral ou bad.`
+        );
+    }
+
+    for (const strField of ["id", "badge", "title", "summary"]) {
+        if (ending[strField] !== undefined && typeof ending[strField] !== "string") {
+            errors.push(`${context}: 'ending.${strField}' deve ser string.`);
+        }
+    }
+
+    if (ending.stats !== undefined) {
+        if (!Array.isArray(ending.stats)) {
+            errors.push(`${context}: 'ending.stats' deve ser um array.`);
+        } else {
+            ending.stats.forEach((stat, idx) => {
+                if (!isPlainObject(stat)) {
+                    errors.push(`${context}: 'ending.stats[${idx}]' deve ser um objeto.`);
+                }
+            });
+        }
+    }
 }
 
 function validateEffects(effects, context, errors) {
