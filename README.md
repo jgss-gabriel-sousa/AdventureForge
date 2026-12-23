@@ -29,6 +29,8 @@
 - **Smooth transitions, typewriter & optional audio**: CSS fade transitions (`transitions`), optional formatting-safe typewriter text effect (`typewriter`) with click/Space/Enter skip, smooth BGM crossfade (`bgm` files, `ambient:*` Web Audio layers), autoplay-blocked indicator, `sfx` (`preset:*` or audio files), and mute/volume controls (`scripts/audio.js`).
 - **Rich scene illustrations & graceful fallbacks**: `image` supports strings or `{ src, alt, caption, fit, position }` objects with smooth loading, preloading, and error fallback cards.
 - **Loading & friendly error states**: boot spinner, `file://` protocol detection with local HTTP server instructions, and real `favicon.svg` / `favicon.ico` assets.
+- **Debug Inspector & Story Graph**: toggleable side inspector (`?debug=1`, `Ctrl+Shift+D`, or `"debug": true` in `project.json`) to inspect `actualScreen`, edit state/inventory live, evaluate option conditions, jump to any scene, and explore the interactive SVG story graph (`scripts/graph.js`) to spot orphans, dead ends, loops without endings, and broken links.
+- **AdventureForge Studio (`studio.html`)**: zero-dependency visual web editor (`scripts/studio.js`) to configure `project.json`, create/edit scenes, options, conditions, effects, and endings, visualize/drag the story graph, test live in an isolated preview iframe (`?preview=studio`), validate in real time, and export the complete `data/` package as a `.zip` (`scripts/zip.js`).
 - **Automatic story validation**: runtime validation (`scripts/validator.js`) and CLI validation (`py tools/validate_story.py`) to catch invalid JSON, duplicate IDs, broken destinations, orphan screens, and missing local image/audio files.
 - **Parallel scene loading**: all story screens are loaded upfront via `Promise.all`.
 - **Per-scene image support**: optional scene illustrations with automatic image preloading.
@@ -41,7 +43,8 @@
 
 ```text
 AdventureForge/
-├── index.html                  # Application entry point
+├── index.html                  # Player application entry point
+├── studio.html                 # AdventureForge Studio visual editor entry point
 ├── favicon.svg / favicon.ico   # Browser tab icons
 ├── data/
 │   ├── project.json            # Game metadata, title screen, status bar, and scene registry
@@ -67,6 +70,10 @@ AdventureForge/
 │       └── final_nevoa.json
 ├── scripts/
 │   ├── main.js                 # Global state, navigation, title/ending flow, and bootstrap
+│   ├── debug.js                # Debug Inspector side panel (state, scenes, validation)
+│   ├── graph.js                # Story graph analyzer and interactive SVG renderer
+│   ├── studio.js               # AdventureForge Studio visual editor controller
+│   ├── zip.js                  # Zero-dependency ZIP archive generator (CRC-32 + STORE)
 │   ├── preferences.js          # Reading preferences (font size, typewriter override/speed)
 │   ├── state.js                # Variables, effects, conditions, inventory, and interpolation
 │   ├── storage.js              # Local autosave, manual save slots, endings, and preferences
@@ -79,7 +86,8 @@ AdventureForge/
 │   ├── validator.js            # Runtime story integrity validator
 │   └── utils.js                # Utilities (JSON fetch and image preloading)
 ├── styles/
-│   └── main.css                # Interface styles
+│   ├── main.css                # Player, Debug Inspector, and Story Graph styles
+│   └── studio.css              # AdventureForge Studio layout styles
 ├── tools/
 │   └── validate_story.py       # CLI story validator (Python 3)
 ├── ROADMAP.md                  # Project progression plan

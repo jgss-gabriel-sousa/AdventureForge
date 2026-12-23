@@ -51,12 +51,12 @@ Este documento define o roadmap evolutivo do **AdventureForge**, partindo de um 
 
 ---
 
-## Fase 4 — Ferramentas de Autoria (Forge)
+## Fase 4 — Ferramentas de Autoria (Forge) — Concluída
 **Objetivo:** tornar a criação de histórias acessível mesmo para quem não edita JSON manualmente.
 
-- [ ] **Modo Debug / Inspetor**: painel ativável para visualizar `actualScreen`, variáveis de estado e saltar diretamente para qualquer cena.
-- [ ] **Visualização em grafo**: exibir o mapa de conexões entre cenas para identificar finais mortos ou caminhos inacessíveis.
-- [ ] **Editor Web (AdventureForge Studio)**: interface visual no navegador para criar/editar cenas, testar a história ao vivo e exportar o pacote `data/` em `.zip`.
+- [x] **Modo Debug / Inspetor**: painel ativável para visualizar `actualScreen`, variáveis de estado e saltar diretamente para qualquer cena.
+- [x] **Visualização em grafo**: exibir o mapa de conexões entre cenas para identificar finais mortos ou caminhos inacessíveis.
+- [x] **Editor Web (AdventureForge Studio)**: interface visual no navegador para criar/editar cenas, testar a história ao vivo e exportar o pacote `data/` em `.zip`.
 
 ---
 
