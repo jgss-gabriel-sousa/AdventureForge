@@ -5,7 +5,16 @@
         "Degraus estreitos conduzem a uma cripta silenciosa sustentada por colunas de basalto. No altar central flutua o **Cristal Resonante**, envolvido por uma **Sombra da Névoa** que sibilia ao sentir sua presença.",
         "Você precisa decidir como atravessar a névoa viva até o altar (`Energia: {{energia}}`)."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/cripta_mares.jpg",
+        "alt": "Cripta de colunas de basalto com o Cristal Resonante flutuando sobre o altar.",
+        "caption": "O Cristal Resonante pulsa cercado pela Sombra da Névoa.",
+        "fit": "cover",
+        "position": "center"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/submerged_depths.wav"
+    },
     "options": [
         {
             "text": "Erguer a Lanterna de Âmbar para dissipar a Sombra (+1 Pista)",

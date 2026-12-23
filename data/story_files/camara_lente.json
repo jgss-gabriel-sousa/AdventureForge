@@ -2,10 +2,18 @@
     "id": "camara_lente",
     "title": "A Câmara da Lente",
     "text": [
-        "No topo do **Farol de Valenmar**, uma imensa lente de cristal prismático domina a sala circular. No centro do mecanismo há um encaixe vazio, enquanto a névoa violeta pressiona os vitrais pelo lado de fora.",
-        "`Origem: {{origem}} | Pistas reunidas: {{pistas}} | Energia: {{energia}}`"
+        "No topo do **Farol de Valenmar**, uma imensa lente de cristal prismático domina a sala circular. No centro do mecanismo há um encaixe vazio, enquanto a névoa violeta pressiona os vitrais pelo lado de fora."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/final_nevoa.jpg",
+        "alt": "Câmara circular da lente prismática pressionada pela névoa violeta nos vitrais.",
+        "caption": "O mecanismo central da lente aguarda o Cristal Resonante.",
+        "fit": "cover",
+        "position": "center 35%"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/lighthouse_storm.wav"
+    },
     "options": [
         {
             "text": "Encaixar o Cristal Resonante e entoar o Acorde das Marés",

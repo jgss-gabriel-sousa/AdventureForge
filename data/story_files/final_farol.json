@@ -3,20 +3,31 @@
     "title": "Final da Vigília: A Chama Restaurada",
     "text": [
         "O **Cristal Resonante** desliza para o centro da lente com um estalo metálico. Um facho firme de luz âmbar rompe os vitrais e varre o arquipélago, abrindo uma trilha segura sobre as águas revoltas.",
-        "A névoa ainda ronda os penhascos distantes, guardando seus mistérios mais antigos, mas graças à sua jornada como **{{origem}}**, o **Farol de Valenmar** voltou a guiar os navegantes.",
-        "`Resumo — Pistas: {{pistas}} | Energia restante: {{energia}} | Passos: {{passos}}`"
+        "A névoa ainda ronda os penhascos distantes, guardando seus mistérios mais antigos, mas graças à sua jornada como **{{origem}}**, o **Farol de Valenmar** voltou a guiar os navegantes."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/final_farol.jpg",
+        "alt": "Facho firme de luz âmbar do farol rompendo a tempestade sobre o mar.",
+        "caption": "A chama restaurada volta a proteger a costa do arquipélago.",
+        "fit": "cover",
+        "position": "center"
+    },
     "audio": {
+        "bgm": "./data/assets/audio/beacon_dawn.wav",
         "sfx": "preset:fanfare"
     },
-    "options": [
-        {
-            "text": "Jogar novamente",
-            "next_screen_id": "start",
-            "effects": [
-                { "op": "reset" }
-            ]
-        }
-    ]
+    "ending": {
+        "id": "final_farol",
+        "type": "good",
+        "badge": "Final da Vigília",
+        "title": "A Chama Restaurada",
+        "summary": "O Cristal Resonante reacendeu o Farol de Valenmar. Os navios podem cruzar o canal em segurança, embora o segredo profundo da névoa ainda aguarde.",
+        "stats": [
+            { "label": "Origem", "var": "origem" },
+            { "label": "Pistas", "var": "pistas" },
+            { "label": "Energia", "var": "energia" },
+            { "label": "Passos", "var": "passos" }
+        ]
+    },
+    "options": []
 }

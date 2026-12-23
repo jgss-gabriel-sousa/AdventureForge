@@ -5,7 +5,16 @@
         "Pranchas apodrecidas rangem sobre a maré baixa. Um **braseiro de ferro** ainda guarda brasas quentes junto a um abrigo de madeira, e um **esquife intacto** balança preso a uma argola enferrujada.",
         "Sobre um barril virado, um caderno encadernado em couro seco aguarda leitura."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/docas_quebradas.jpg",
+        "alt": "Docas de madeira apodrecidas com braseiro aceso e esquife atracado.",
+        "caption": "Brasas tardias aquecem o abrigo junto às Docas Quebradas.",
+        "fit": "cover",
+        "position": "center"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/harbor_mist.wav"
+    },
     "options": [
         {
             "text": "Ler o diário do último barqueiro (+1 Pista)",

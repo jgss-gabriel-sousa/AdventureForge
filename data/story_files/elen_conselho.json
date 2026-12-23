@@ -5,7 +5,16 @@
         "Elen desenrola um mapa antigo da ilha sob a chama dourada. \"O **Cristal Resonante** que alimenta a lente foi levado para a **Cripta das Marés**, sob a Biblioteca Submersa\", explica ela.",
         "\"A grade da cripta exige a **Chave de Obsidiana**, submersa no Poço das Marés. Se encontrar textos antigos lá embaixo, traga-os para mim — há segredos que apenas a voz humana desperta.\""
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/cabana_elen.jpg",
+        "alt": "Mesa de carvalho com mapas e lanterna de âmbar na cabana de Elen.",
+        "caption": "O mapa da ilha revela os caminhos subterrâneos.",
+        "fit": "cover",
+        "position": "center 40%"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/cabin_hearth.wav"
+    },
     "options": [
         {
             "text": "Alinhar sua Bússola de Latão ao mapa náutico (+1 Pista)",

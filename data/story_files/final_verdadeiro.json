@@ -3,24 +3,35 @@
     "title": "Final Secreto: O Despertar de Valenmar",
     "text": [
         "Ao encaixar o **Cristal Resonante** e entoar o **Acorde das Marés**, uma nota pura percorre toda a torre de pedra. A lente irradia uma luz dourada que não apenas corta a noite, mas dissolve a névoa violeta em gotículas luminosas sobre o oceano.",
-        "Lá embaixo, os sinos do porto voltam a soar por conta própria, os relógios da praça retomam o compasso e **Elen** observa da cabana enquanto os primeiros barcos retornam ao canal. Como **{{origem}}**, você desvendou o segredo completo de Valenmar.",
-        "`Resumo — Pistas: {{pistas}} | Energia restante: {{energia}} | Passos: {{passos}}`"
+        "Lá embaixo, os sinos do porto voltam a soar por conta própria, os relógios da praça retomam o compasso e **Elen** observa da cabana enquanto os primeiros barcos retornam ao canal. Como **{{origem}}**, você desvendou o segredo completo de Valenmar."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/final_verdadeiro.jpg",
+        "alt": "Feixe dourado do Farol de Valenmar dissolvendo a névoa violeta sobre o oceano calmo.",
+        "caption": "A alvorada dourada devolve o tempo e a paz a Valenmar.",
+        "fit": "cover",
+        "position": "center"
+    },
     "typewriter": {
         "enabled": true,
         "speed": 26
     },
     "audio": {
+        "bgm": "./data/assets/audio/beacon_dawn.wav",
         "sfx": "preset:fanfare"
     },
-    "options": [
-        {
-            "text": "Jogar novamente com outra origem",
-            "next_screen_id": "start",
-            "effects": [
-                { "op": "reset" }
-            ]
-        }
-    ]
+    "ending": {
+        "id": "final_verdadeiro",
+        "type": "secret",
+        "badge": "Final Secreto",
+        "title": "O Despertar de Valenmar",
+        "summary": "Você reuniu o Cristal Resonante, decifrou o Pergaminho das Marés com Elen e entoou o Acorde das Marés, dissipando a névoa violeta por completo.",
+        "stats": [
+            { "label": "Origem", "var": "origem" },
+            { "label": "Pistas", "var": "pistas" },
+            { "label": "Energia", "var": "energia" },
+            { "label": "Passos", "var": "passos" }
+        ]
+    },
+    "options": []
 }

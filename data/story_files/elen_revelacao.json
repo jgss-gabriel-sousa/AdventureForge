@@ -5,7 +5,16 @@
         "Os olhos de Elen se arregalam ao percorrer as runas do **Pergaminho das Marés**. Com dedos trêmulos, ela traça uma sequência harmônica na margem do papel.",
         "\"O Farol não é apenas uma chama\", revela a cronista. \"Quando o **Cristal Resonante** toca a lente, quem conhece o **Acorde das Marés** pode dissipar a névoa de toda a ilha de uma só vez. Guarde esta melodia na memória.\""
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/cabana_elen.jpg",
+        "alt": "Pergaminhos antigos e bússola sob a luz dourada da lanterna de âmbar.",
+        "caption": "As runas do Pergaminho das Marés revelam o acorde esquecido.",
+        "fit": "cover",
+        "position": "center 60%"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/cabin_hearth.wav"
+    },
     "options": [
         {
             "text": "Partir imediatamente para a Escadaria do Penhasco",

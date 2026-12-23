@@ -5,7 +5,16 @@
         "No centro desta câmara circular, águas gélidas giram em torno de um pedestal submerso. Sobre a pedra lisa repousa a **Chave de Obsidiana**, brilhando como vidro molhado.",
         "A correnteza é cortante; mergulhar ali sem proteção certamente custará parte da sua **energia** (`{{energia}}` disponível)."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/poco_mare.jpg",
+        "alt": "Câmara circular subterrânea com redemoinho de águas gélidas ao redor de um pedestal.",
+        "caption": "A Chave de Obsidiana reluz no centro da correnteza gélida.",
+        "fit": "cover",
+        "position": "center"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/submerged_depths.wav"
+    },
     "options": [
         {
             "text": "Usar o Frasco de Éter para congelar a superfície e apanhar a chave",

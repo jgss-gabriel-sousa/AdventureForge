@@ -5,7 +5,16 @@
         "Água escura até os tornozelos reflete as abóbadas partidas da **Biblioteca Submersa**. Estantes de vidro selado ainda protegem alguns tomos raros da umidade.",
         "Ao fundo, uma **grade de ferro forjado** bloqueia a descida para a **Cripta das Marés**. À sua direita, um arco leva ao **Poço das Marés**, onde a água pulsa em ritmo lento."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/biblioteca_submersa.jpg",
+        "alt": "Biblioteca de pedra parcialmente inundada com estantes de vidro selado e grade de ferro.",
+        "caption": "Águas paradas refletem os arcos antigos da Biblioteca Submersa.",
+        "fit": "cover",
+        "position": "center"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/submerged_depths.wav"
+    },
     "options": [
         {
             "text": "Recolher o Pergaminho das Marés da estante selada (+1 Pista)",

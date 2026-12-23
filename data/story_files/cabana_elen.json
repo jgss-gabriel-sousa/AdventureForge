@@ -5,7 +5,16 @@
         "O interior da cabana cheira a *cedro queimado* e pergaminho velho. **Elen**, a última cronista de Valenmar, ajusta os óculos ao vê-lo entrar e aponta para uma mesa coberta de cartas náuticas rasgadas.",
         "\"O Farol não apagou por acaso\", diz ela, baixando a voz. \"A névoa responde ao cristal da lente — e sem luz, ninguém atravessa o canal inteiro.\""
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/cabana_elen.jpg",
+        "alt": "Interior acolhedor da cabana com cartas náuticas, pergaminhos e lanterna de âmbar.",
+        "caption": "Cartas náuticas antigas iluminadas pela chama de âmbar.",
+        "fit": "cover",
+        "position": "center"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/cabin_hearth.wav"
+    },
     "effects": [
         { "op": "set", "var": "visitou_cabana", "value": true }
     ],

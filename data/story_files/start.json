@@ -5,7 +5,16 @@
         "Seu barco raspa as tábuas úmidas de **Valenmar**, uma ilha esquecida no extremo do arquipélago. Uma *névoa violeta* se arrasta sobre as pedras negras enquanto o **Farol de Valenmar** — outrora o guardião da costa — ergue-se apagado contra o céu tempestuoso.",
         "Os sinos do porto estão imóveis e o ar cheira a sal, ozônio e ferro antigo. Antes de subir até a vila, você confere seus pertences e recorda sua **origem**."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/cais_nevoa.jpg",
+        "alt": "Cais de madeira úmida envolto em névoa violeta com o farol apagado ao fundo.",
+        "caption": "O Cais da Névoa sob o crepúsculo de Valenmar.",
+        "fit": "cover",
+        "position": "center"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/harbor_mist.wav"
+    },
     "options": [
         {
             "text": "Assumir sua perícia de Cartógrafa (+1 Pista, Bússola de Latão)",

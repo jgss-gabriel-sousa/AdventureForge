@@ -3,21 +3,35 @@
     "title": "Final Sombrio: Engolido pela Névoa",
     "text": [
         "Sem o **Cristal Resonante**, as engrenagens antigas estalam sob seu esforço e se rompem em uma chuva de faíscas frias. Os vitrais escurecem e a névoa violeta invade a câmara, silenciando o último suspiro da torre.",
-        "Sua jornada como **{{origem}}** termina em silêncio — mas você ainda pode usar **Desfazer** (`Ctrl+Z`) para voltar um passo ou reiniciar a aventura.",
-        "`Resumo — Pistas: {{pistas}} | Passos: {{passos}}`"
+        "Sua jornada como **{{origem}}** termina em silêncio — mas você pode desfazer seu último passo ou iniciar uma nova tentativa."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/final_nevoa.jpg",
+        "alt": "Câmara da lente escurecida com engrenagens quebradas e névoa violeta invadindo os vitrais.",
+        "caption": "A névoa violeta reclama a câmara da lente.",
+        "fit": "cover",
+        "position": "center 65%"
+    },
     "typewriter": {
         "enabled": true,
         "speed": 26
     },
-    "options": [
-        {
-            "text": "Recomeçar a jornada",
-            "next_screen_id": "start",
-            "effects": [
-                { "op": "reset" }
-            ]
-        }
-    ]
+    "audio": {
+        "bgm": "./data/assets/audio/lighthouse_storm.wav",
+        "sfx": "preset:somber"
+    },
+    "ending": {
+        "id": "final_nevoa",
+        "type": "bad",
+        "badge": "Final Sombrio",
+        "title": "Engolido pela Névoa",
+        "summary": "Ao forçar o mecanismo sem o Cristal Resonante, a lente colapsou e a névoa tomou o Farol.",
+        "stats": [
+            { "label": "Origem", "var": "origem" },
+            { "label": "Pistas", "var": "pistas" },
+            { "label": "Energia", "var": "energia" },
+            { "label": "Passos", "var": "passos" }
+        ]
+    },
+    "options": []
 }

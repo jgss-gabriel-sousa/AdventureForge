@@ -3,10 +3,18 @@
     "title": "Praça dos Relógios Parados",
     "text": [
         "Você alcança a **Praça dos Relógios Parados**, o coração silencioso de Valenmar. No centro, um obelisco de granito exibe ponteiros travados às *três e doze*, e uma placa de bronze aponta caminhos distintos pela ilha.",
-        "À oeste, uma luz quente tremula na **Cabana da Cronista Elen**. Ao norte, degraus descem para a **Biblioteca Submersa**. A leste, o vento traz o ranger das **Docas Quebradas**. Acima de tudo, a **Escadaria do Penhasco** conduz ao Farol apagado.",
-        "`Origem: {{origem}} | Energia: {{energia}} | Pistas: {{pistas}} | Passos: {{passos}}`"
+        "À oeste, uma luz quente tremula na **Cabana da Cronista Elen**. Ao norte, degraus descem para a **Biblioteca Submersa**. A leste, o vento traz o ranger das **Docas Quebradas**. Acima de tudo, a **Escadaria do Penhasco** conduz ao Farol apagado."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/praca_relogios.jpg",
+        "alt": "Praça de paralelepípedos com obelisco de granito e relógio parado às três e doze.",
+        "caption": "O tempo parece congelado no coração de Valenmar.",
+        "fit": "cover",
+        "position": "center"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/harbor_mist.wav"
+    },
     "options": [
         {
             "text": "Bater à porta da Cabana da Cronista Elen",

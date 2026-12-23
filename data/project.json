@@ -1,6 +1,32 @@
 {
     "title": "O Farol de Valenmar",
+    "subtitle": "Uma aventura marítima de mistério e escolhas",
     "lang": "pt-BR",
+    "cover_image": {
+        "src": "./data/assets/images/cover_valenmar.jpg",
+        "alt": "O Farol de Valenmar apagado sobre falésias negras cercado por névoa violeta e mar tempestuoso.",
+        "fit": "cover",
+        "position": "center"
+    },
+    "title_screen": {
+        "enabled": true,
+        "subtitle": "Uma aventura marítima de mistério e escolhas",
+        "synopsis": "Em uma ilha esquecida no extremo do arquipélago, uma névoa violeta imobilizou os relógios e apagou o Farol de Valenmar.\n\nExplore a praça silenciosa, a biblioteca submersa, a cripta das marés e a cabana da última cronista para descobrir o segredo da torre — ou escapar antes que a neblina feche o canal.",
+        "credits": "Aventura de demonstração do AdventureForge • 4 finais possíveis",
+        "bgm": "./data/assets/audio/harbor_mist.wav"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/harbor_mist.wav",
+        "volume": 0.55,
+        "muted": false
+    },
+    "status_bar": [
+        { "var": "origem", "label": "Origem" },
+        { "var": "energia", "label": "Energia", "max": 6 },
+        { "var": "pistas", "label": "Pistas" },
+        { "var": "coragem", "label": "Coragem" },
+        { "var": "passos", "label": "Passos" }
+    ],
     "story_files": [
         "start",
         "praca_nevoa",

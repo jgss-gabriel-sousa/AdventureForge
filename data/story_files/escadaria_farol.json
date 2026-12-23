@@ -5,7 +5,16 @@
         "Degraus talhados diretamente no penhasco sobem em espiral até a torre de pedra. O vento uiva entre as frestas, e cada lance exige fôlego firme (`Energia atual: {{energia}}`).",
         "Acima da porta de bronze, a **Câmara da Lente** aguarda em silêncio."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/escadaria_farol.jpg",
+        "alt": "Escadaria em espiral talhada no penhasco rumo à torre escura do farol.",
+        "caption": "Ventos cortantes sobem pela espiral de pedra até o Farol.",
+        "fit": "cover",
+        "position": "center"
+    },
+    "audio": {
+        "bgm": "./data/assets/audio/lighthouse_storm.wav"
+    },
     "options": [
         {
             "text": "Subir até a Câmara da Lente",

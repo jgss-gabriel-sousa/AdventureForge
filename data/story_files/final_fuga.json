@@ -3,20 +3,31 @@
     "title": "Final da Travessia: Além da Névoa",
     "text": [
         "Você afasta o esquife das docas e rema com força para longe dos rochedos. Aos poucos, a silhueta apagada do **Farol de Valenmar** desaparece atrás da cortina violeta.",
-        "Mesmo sem restaurar a chama, você sobreviveu à ilha como **{{origem}}**, levando consigo memórias e segredos (`{{inventory}}`) para contar em outros portos.",
-        "`Resumo — Pistas: {{pistas}} | Passos: {{passos}}`"
+        "Mesmo sem restaurar a chama, você sobreviveu à ilha como **{{origem}}**, levando consigo memórias e segredos (`{{inventory}}`) para contar em outros portos."
     ],
-    "image": "",
+    "image": {
+        "src": "./data/assets/images/cais_nevoa.jpg",
+        "alt": "Águas nebulosas enquanto a silhueta distante de Valenmar desaparece na névoa violeta.",
+        "caption": "Você deixa Valenmar para trás através da névoa do canal.",
+        "fit": "cover",
+        "position": "center 60%"
+    },
     "audio": {
+        "bgm": "./data/assets/audio/harbor_mist.wav",
         "sfx": "preset:step"
     },
-    "options": [
-        {
-            "text": "Retornar a Valenmar e tentar outro caminho",
-            "next_screen_id": "start",
-            "effects": [
-                { "op": "reset" }
-            ]
-        }
-    ]
+    "ending": {
+        "id": "final_fuga",
+        "type": "neutral",
+        "badge": "Final da Travessia",
+        "title": "Além da Névoa",
+        "summary": "Você optou por sobreviver e partir no esquife das docas, deixando o Farol apagado e os mistérios de Valenmar intactos.",
+        "stats": [
+            { "label": "Origem", "var": "origem" },
+            { "label": "Pistas", "var": "pistas" },
+            { "label": "Energia", "var": "energia" },
+            { "label": "Passos", "var": "passos" }
+        ]
+    },
+    "options": []
 }
