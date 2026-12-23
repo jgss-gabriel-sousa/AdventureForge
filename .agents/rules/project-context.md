@@ -4,10 +4,15 @@
 AdventureForge é uma engine leve de ficção interativa / aventura em texto executada diretamente no navegador, construída com **HTML5, CSS3 e JavaScript (ES Modules) puros**, sem dependências externas ou etapa de build.
 
 ## Estrutura do Projeto
-- `index.html` — Ponto de entrada; carrega `styles/main.css` e `scripts/main.js` (`type="module"`).
-- `data/project.json` — Metadados do jogo (`title`, `lang`, lista `story_files` e `start_screen_id`).
+- `index.html` — Ponto de entrada do player; carrega `styles/main.css` e `scripts/main.js` (`type="module"`).
+- `studio.html` — Ponto de entrada do **AdventureForge Studio** (Editor Web visual); carrega `styles/main.css`, `styles/studio.css` e `scripts/studio.js` (`type="module"`).
+- `data/project.json` — Metadados do jogo (`title`, `lang`, lista `story_files`, `start_screen_id` e flag opcional `debug`).
 - `data/story_files/*.json` — Arquivos individuais de tela/cena da história.
-- `scripts/main.js` — Mantém o estado global exportado (`game`: `screens`, `project`, `actualScreen`, `view`, `state`, `inventory`, `history`, `undoStack`, `themeMode`, `audioMuted`, `audioVolume`, `audioAutoplayBlocked`, `preferences`), orquestra `showTitleScreen`, `continueGame`, `navigateTo`, `startNewGame`, `restoreSaveData`, `undoLastStep` e `restartGame`, registra eventos (`setupEvents`) e inicializa o jogo (`projectSetup`).
+- `scripts/main.js` — Mantém o estado global exportado (`game`: `screens`, `project`, `actualScreen`, `view`, `state`, `inventory`, `history`, `undoStack`, `themeMode`, `audioMuted`, `audioVolume`, `audioAutoplayBlocked`, `debugEnabled`, `debugOpen`, `previewMode`, `validationReport`, `preferences`), orquestra `showTitleScreen`, `continueGame`, `navigateTo`, `jumpToScreen`, `startNewGame`, `restoreSaveData`, `undoLastStep`, `restartGame` e o protocolo `?preview=studio`, registra eventos (`setupEvents`) e inicializa o jogo (`projectSetup`).
+- `scripts/debug.js` — Painel lateral do Modo Debug / Inspetor (`?debug=1`, `Ctrl+Shift+D` ou `"debug": true`), para inspecionar/editar `game.state` e `game.inventory`, avaliar condições, validar em tempo real e saltar para qualquer cena.
+- `scripts/graph.js` — Analisador de grafo (`analyzeStoryGraph`, `computeGraphLayout`) e renderizador SVG interativo (`renderStoryGraph`) compartilhado entre o Player e o Studio.
+- `scripts/zip.js` — Gerador de arquivos `.zip` sem dependências (CRC-32 IEEE 802.3 + STORE + UTF-8).
+- `scripts/studio.js` — Controlador do AdventureForge Studio (importa apenas `validator.js`, `utils.js`, `graph.js` e `zip.js`, sem importar `main.js`).
 - `scripts/preferences.js` — Gerencia preferências de leitura do jogador (`fontSize`, `typewriterEnabled`, `typewriterSpeed`) e aplica `--af-narrative-size`.
 - `scripts/state.js` — Gerencia `game.state` e `game.inventory` (`initState`, `resetState`, `applyEffects` retornando deltas, `evaluateConditions`, `interpolateText`).
 - `scripts/storage.js` — Gerencia persistência local (`localStorage` com fallback em memória): autosave (`hasAutoSaveProgress`), múltiplos slots (`save_slots`), finais desbloqueados (`loadUnlockedEndings`, `recordUnlockedEnding`) e preferências por projeto.
@@ -20,7 +25,8 @@ AdventureForge é uma engine leve de ficção interativa / aventura em texto exe
 - `scripts/validator.js` — Valida em runtime a estrutura de `project.json` (incluindo `theme`, `audio`, `typewriter`, `save_slots`, flags de UX) e das telas carregadas (IDs duplicados, destinos quebrados, telas órfãs).
 - `scripts/utils.js` — Utilitários compartilhados (`readFromFile` via `fetch` com checagem de `response.ok` e `preloadImages`).
 - `tools/validate_story.py` — Script CLI sem dependências (Python 3) para validar toda a pasta `data/`.
-- `styles/main.css` — Layout responsivo, temas claro/escuro via CSS Custom Properties (`--af-*`), transições, foco visível e estilos dos modais.
+- `styles/main.css` — Layout responsivo, temas claro/escuro via CSS Custom Properties (`--af-*`), transições, foco visível, estilos dos modais, painel Debug e grafo SVG.
+- `styles/studio.css` — Layout em painéis, formulários, grafo e preview ao vivo do AdventureForge Studio.
 
 ## Contratos de Dados
 
