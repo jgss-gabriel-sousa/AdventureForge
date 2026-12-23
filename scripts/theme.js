@@ -89,14 +89,18 @@ export function applyThemeVariables(project, mode) {
     }
 }
 
-export function toggleTheme() {
+export function setThemeMode(mode) {
     if (game.project?.theme?.allow_toggle === false) {
         return game.themeMode;
     }
 
-    const nextMode = game.themeMode === "dark" ? "light" : "dark";
+    const nextMode = mode === "dark" ? "dark" : "light";
     game.themeMode = nextMode;
     applyThemeVariables(game.project, nextMode);
     savePreferences({ theme: nextMode });
     return nextMode;
+}
+
+export function toggleTheme() {
+    return setThemeMode(game.themeMode === "dark" ? "light" : "dark");
 }

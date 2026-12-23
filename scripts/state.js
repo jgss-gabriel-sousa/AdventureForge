@@ -22,7 +22,8 @@ export function resetState() {
 }
 
 export function applyEffects(effects) {
-    if (!effects) return;
+    const changes = [];
+    if (!effects) return changes;
     const list = Array.isArray(effects) ? effects : [effects];
 
     for (const effect of list) {
@@ -31,33 +32,79 @@ export function applyEffects(effects) {
         switch (effect.op) {
             case "set":
                 if (typeof effect.var === "string" && effect.var) {
-                    game.state[effect.var] = effect.value;
+                    const before = game.state[effect.var];
+                    const after = effect.value;
+                    game.state[effect.var] = after;
+                    if (before !== after) {
+                        changes.push({
+                            type: "var",
+                            var: effect.var,
+                            before,
+                            after,
+                            diff:
+                                typeof before === "number" && typeof after === "number"
+                                    ? after - before
+                                    : null,
+                        });
+                    }
                 }
                 break;
 
             case "add":
                 if (typeof effect.var === "string" && effect.var) {
-                    const current = Number(game.state[effect.var] ?? 0);
+                    const before = game.state[effect.var];
+                    const current = Number(before ?? 0);
                     const delta = Number(effect.value ?? 1);
                     if (!Number.isNaN(current) && !Number.isNaN(delta)) {
-                        game.state[effect.var] = current + delta;
+                        const after = current + delta;
+                        game.state[effect.var] = after;
+                        if (after !== current) {
+                            changes.push({
+                                type: "var",
+                                var: effect.var,
+                                before,
+                                after,
+                                diff: after - current,
+                            });
+                        }
                     }
                 }
                 break;
 
             case "subtract":
                 if (typeof effect.var === "string" && effect.var) {
-                    const current = Number(game.state[effect.var] ?? 0);
+                    const before = game.state[effect.var];
+                    const current = Number(before ?? 0);
                     const delta = Number(effect.value ?? 1);
                     if (!Number.isNaN(current) && !Number.isNaN(delta)) {
-                        game.state[effect.var] = current - delta;
+                        const after = current - delta;
+                        game.state[effect.var] = after;
+                        if (after !== current) {
+                            changes.push({
+                                type: "var",
+                                var: effect.var,
+                                before,
+                                after,
+                                diff: after - current,
+                            });
+                        }
                     }
                 }
                 break;
 
             case "remove":
                 if (typeof effect.var === "string" && effect.var) {
-                    delete game.state[effect.var];
+                    if (effect.var in game.state) {
+                        const before = game.state[effect.var];
+                        delete game.state[effect.var];
+                        changes.push({
+                            type: "var",
+                            var: effect.var,
+                            before,
+                            after: undefined,
+                            diff: null,
+                        });
+                    }
                 }
                 break;
 
@@ -65,6 +112,10 @@ export function applyEffects(effects) {
                 if (typeof effect.item === "string" && effect.item.trim() !== "") {
                     if (effect.allow_duplicates || !game.inventory.includes(effect.item)) {
                         game.inventory.push(effect.item);
+                        changes.push({
+                            type: "item_added",
+                            item: effect.item,
+                        });
                     }
                 }
                 break;
@@ -74,18 +125,25 @@ export function applyEffects(effects) {
                     const index = game.inventory.indexOf(effect.item);
                     if (index !== -1) {
                         game.inventory.splice(index, 1);
+                        changes.push({
+                            type: "item_removed",
+                            item: effect.item,
+                        });
                     }
                 }
                 break;
 
             case "reset":
                 resetState();
+                changes.push({ type: "reset" });
                 break;
 
             default:
                 console.warn(`[AdventureForge State] Operação de efeito desconhecida: "${effect.op}"`);
         }
     }
+
+    return changes;
 }
 
 export function evaluateConditions(conditions) {

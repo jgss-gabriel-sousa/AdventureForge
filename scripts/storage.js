@@ -121,6 +121,15 @@ export function loadAutoSave() {
     return isValidSavePayload(parsed) ? parsed : null;
 }
 
+export function hasAutoSaveProgress(autoSave, project = game.project) {
+    if (!isValidSavePayload(autoSave)) return false;
+    return (
+        (Array.isArray(autoSave.history) && autoSave.history.length > 1) ||
+        (Array.isArray(autoSave.undoStack) && autoSave.undoStack.length > 0) ||
+        autoSave.actualScreen !== project?.start_screen_id
+    );
+}
+
 export function clearAutoSave() {
     const key = `${getProjectStoragePrefix()}:autosave`;
     safeRemove(key);
@@ -185,4 +194,55 @@ export function savePreferences(partialPrefs, project = game.project) {
     const key = `${getProjectStoragePrefix(project)}:prefs`;
     safeSet(key, JSON.stringify(merged));
     return merged;
+}
+
+export function resetPreferences(project = game.project) {
+    const key = `${getProjectStoragePrefix(project)}:prefs`;
+    safeRemove(key);
+    return {};
+}
+
+export function loadUnlockedEndings(project = game.project) {
+    const key = `${getProjectStoragePrefix(project)}:endings`;
+    const parsed = parseJson(safeGet(key));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed;
+    }
+    return {};
+}
+
+export function recordUnlockedEnding(screen, project = game.project) {
+    if (!screen || !screen.ending) return null;
+
+    const rawEnding = typeof screen.ending === "object" && !Array.isArray(screen.ending)
+        ? screen.ending
+        : {};
+    const endingId =
+        typeof rawEnding.id === "string" && rawEnding.id.trim() !== ""
+            ? rawEnding.id.trim()
+            : screen.id;
+
+    if (!endingId) return null;
+
+    const unlocked = loadUnlockedEndings(project);
+    const existing = unlocked[endingId];
+    const isNew = !existing;
+
+    const entry = {
+        id: endingId,
+        screenId: screen.id,
+        type: typeof rawEnding.type === "string" ? rawEnding.type : "neutral",
+        badge: interpolateText(rawEnding.badge ?? "Final"),
+        title: interpolateText(rawEnding.title ?? screen.title ?? endingId),
+        summary: interpolateText(rawEnding.summary ?? ""),
+        unlockedAt: existing?.unlockedAt ?? new Date().toISOString(),
+        lastReachedAt: new Date().toISOString(),
+        timesReached: (existing?.timesReached ?? 0) + 1,
+    };
+
+    unlocked[endingId] = entry;
+    const key = `${getProjectStoragePrefix(project)}:endings`;
+    safeSet(key, JSON.stringify(unlocked));
+
+    return { entry, isNew };
 }

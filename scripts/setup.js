@@ -1,9 +1,10 @@
 import { initAudio } from "./audio.js";
 import { initHistory } from "./history.js";
 import { game } from "./main.js";
+import { initPreferences } from "./preferences.js";
 import { initState } from "./state.js";
 import { initTheme } from "./theme.js";
-import { preloadImages, readFromFile } from "./utils.js";
+import { normalizeImageConfig, preloadImages, readFromFile } from "./utils.js";
 import { logValidationReport, validateStory } from "./validator.js";
 
 export async function projectSetup() {
@@ -13,6 +14,7 @@ export async function projectSetup() {
 
     navigatorSetup(project);
     initTheme(project);
+    initPreferences(project);
     initAudio(project);
     initState(project);
     initHistory();
@@ -22,12 +24,12 @@ export async function projectSetup() {
     const report = validateStory(project, loadedEntries);
     logValidationReport(report);
 
-    imageFilesSetup();
+    imageFilesSetup(project);
 }
 
 export function navigatorSetup(project) {
-    document.title = project.title;
-    document.documentElement.lang = project.lang;
+    document.title = project.title || "AdventureForge";
+    document.documentElement.lang = project.lang || "pt-BR";
 }
 
 async function storyFilesSetup(project) {
@@ -49,10 +51,19 @@ async function storyFilesSetup(project) {
     return entries;
 }
 
-function imageFilesSetup() {
-    const imageUrls = Object.values(game.screens)
-        .map(screen => screen.image)
-        .filter(Boolean);
+function imageFilesSetup(project) {
+    const imageUrls = [];
+
+    const projectCover = normalizeImageConfig(project?.cover_image);
+    if (projectCover) imageUrls.push(projectCover.src);
+
+    const titleCover = normalizeImageConfig(project?.title_screen?.cover_image);
+    if (titleCover) imageUrls.push(titleCover.src);
+
+    for (const screen of Object.values(game.screens)) {
+        const cfg = normalizeImageConfig(screen.image);
+        if (cfg) imageUrls.push(cfg.src);
+    }
 
     if (imageUrls.length > 0) {
         preloadImages(imageUrls);

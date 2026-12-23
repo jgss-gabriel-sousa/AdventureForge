@@ -1,4 +1,13 @@
-import { applySceneAudio, playSfx, resetAudioForProject, toggleMute } from "./audio.js";
+import {
+    applySceneAudio,
+    playSfx,
+    resetAudioForProject,
+    setAudioStateListener,
+    setBgm,
+    setVolume,
+    toggleMute,
+    unlockAudio,
+} from "./audio.js";
 import { setupEvents } from "./events.js";
 import {
     initHistory,
@@ -7,10 +16,21 @@ import {
     recordHistoryStep,
 } from "./history.js";
 import {
+    resetReadingPreferences,
+    updatePreferences,
+} from "./preferences.js";
+import {
     closeModal,
+    isModalOpen,
+    isTitleScreenEnabled,
     openSavesModal,
+    openSettingsModal,
+    refreshAudioIndicators,
     refreshToolbar,
     render,
+    renderLoadError,
+    renderLoading,
+    renderTitleScreen,
     showToast,
 } from "./render.js";
 import { projectSetup } from "./setup.js";
@@ -18,23 +38,33 @@ import { applyEffects, resetState } from "./state.js";
 import {
     clearAutoSave,
     deleteSlot,
+    hasAutoSaveProgress,
     loadAutoSave,
     loadFromSlot,
+    recordUnlockedEnding,
     saveToAutoSave,
     saveToSlot,
 } from "./storage.js";
-import { toggleTheme } from "./theme.js";
+import { setThemeMode, toggleTheme } from "./theme.js";
 
 export const game = {
     screens: {},
     project: {},
     actualScreen: null,
+    view: "loading",
     state: {},
     inventory: [],
     history: [],
     undoStack: [],
     themeMode: "light",
     audioMuted: false,
+    audioVolume: 0.6,
+    audioAutoplayBlocked: false,
+    preferences: {
+        fontSize: "md",
+        typewriterEnabled: null,
+        typewriterSpeed: "normal",
+    },
 };
 
 function containsResetEffect(effects) {
@@ -60,6 +90,27 @@ function normalizeNavOptions(navOptions) {
     return { optionEffects: null, optionText: null, optionSfx: null };
 }
 
+export function showTitleScreen() {
+    const titleBgm = game.project?.title_screen?.bgm ?? game.project?.audio?.bgm;
+    if (typeof titleBgm === "string" && titleBgm.trim() !== "") {
+        setBgm(titleBgm);
+    }
+    renderTitleScreen();
+}
+
+export function continueGame() {
+    const autoSave = loadAutoSave();
+    if (autoSave && game.screens[autoSave.actualScreen]) {
+        restoreSaveData(autoSave, {
+            label: hasAutoSaveProgress(autoSave, game.project)
+                ? "Progresso restaurado."
+                : null,
+        });
+        return;
+    }
+    startNewGame({ announce: false });
+}
+
 export function navigateTo(screenID, navOptions = null) {
     const { optionEffects, optionText, optionSfx } = normalizeNavOptions(navOptions);
     const previousScreenId = game.actualScreen;
@@ -70,6 +121,8 @@ export function navigateTo(screenID, navOptions = null) {
     if (optionSfx) {
         playSfx(optionSfx);
     }
+
+    let changes = [];
 
     if (hasReset) {
         if (optionEffects) {
@@ -88,10 +141,10 @@ export function navigateTo(screenID, navOptions = null) {
             pushUndoSnapshot();
         }
         if (optionEffects) {
-            applyEffects(optionEffects);
+            changes = changes.concat(applyEffects(optionEffects));
         }
         if (targetScreen?.effects) {
-            applyEffects(targetScreen.effects);
+            changes = changes.concat(applyEffects(targetScreen.effects));
         }
         if (targetScreen) {
             recordHistoryStep({
@@ -102,8 +155,18 @@ export function navigateTo(screenID, navOptions = null) {
         }
     }
 
+    let isNewEnding = false;
+    if (targetScreen?.ending) {
+        const endingRecord = recordUnlockedEnding(targetScreen, game.project);
+        isNewEnding = Boolean(endingRecord?.isNew);
+    }
+
     applySceneAudio(targetScreen, { playSfx: true });
-    render(screenID);
+    render(screenID, {
+        changes,
+        autoOpenEnding: Boolean(targetScreen?.ending),
+        isNewEnding,
+    });
 
     if (targetScreen) {
         saveToAutoSave();
@@ -118,8 +181,9 @@ export function startNewGame({ announce = false } = {}) {
     const startId = game.project.start_screen_id;
     const startScreen = game.screens[startId];
 
+    let changes = [];
     if (startScreen?.effects) {
-        applyEffects(startScreen.effects);
+        changes = applyEffects(startScreen.effects);
     }
 
     game.actualScreen = startId;
@@ -128,7 +192,7 @@ export function startNewGame({ announce = false } = {}) {
     }
 
     applySceneAudio(startScreen, { playSfx: announce });
-    render(startId, { typewriter: true });
+    render(startId, { typewriter: true, changes });
 
     if (startScreen) {
         saveToAutoSave();
@@ -217,35 +281,117 @@ function handleDeleteSlot(slot) {
 
 function handleToggleTheme() {
     const mode = toggleTheme();
-    refreshToolbar();
+    if (game.view === "title") {
+        renderTitleScreen();
+    } else {
+        refreshToolbar();
+    }
     showToast(mode === "dark" ? "Tema escuro ativado." : "Tema claro ativado.");
+}
+
+function handleSetThemeMode(mode) {
+    const applied = setThemeMode(mode);
+    if (game.view === "title") {
+        renderTitleScreen();
+    } else {
+        refreshToolbar();
+    }
+    if (isModalOpen()) {
+        openSettingsModal();
+    }
+    showToast(applied === "dark" ? "Tema escuro ativado." : "Tema claro ativado.");
 }
 
 function handleToggleMute() {
     const isMuted = toggleMute();
-    refreshToolbar();
+    if (game.view === "title") {
+        renderTitleScreen();
+    } else {
+        refreshToolbar();
+    }
+    if (isModalOpen()) {
+        openSettingsModal();
+    }
     showToast(isMuted ? "Áudio silenciado." : "Áudio ativado.");
 }
 
+function handleUnlockAudio() {
+    unlockAudio();
+    refreshAudioIndicators();
+    if (isModalOpen()) {
+        openSettingsModal();
+    }
+    showToast("Áudio ativado.");
+}
+
+function handleSetFontSize(fontSize) {
+    updatePreferences({ fontSize });
+    if (isModalOpen()) {
+        openSettingsModal();
+    }
+}
+
+function handleSetTypewriterEnabled(enabled) {
+    updatePreferences({ typewriterEnabled: Boolean(enabled) });
+}
+
+function handleSetTypewriterSpeed(typewriterSpeed) {
+    updatePreferences({ typewriterSpeed });
+    if (isModalOpen()) {
+        openSettingsModal();
+    }
+}
+
+function handleSetVolume(vol) {
+    setVolume(vol);
+}
+
+function handleResetPreferences() {
+    resetReadingPreferences();
+    if (isModalOpen()) {
+        openSettingsModal();
+    }
+    showToast("Preferências de leitura restauradas.");
+}
+
+setAudioStateListener(() => {
+    refreshAudioIndicators();
+});
+
 setupEvents({
     onNavigate: navigateTo,
+    onOpenMenu: showTitleScreen,
+    onContinueGame: continueGame,
+    onNewGame: () => startNewGame({ announce: false }),
     onUndo: undoLastStep,
     onRestart: restartGame,
     onSaveSlot: handleSaveSlot,
     onLoadSlot: handleLoadSlot,
     onDeleteSlot: handleDeleteSlot,
     onToggleTheme: handleToggleTheme,
+    onSetThemeMode: handleSetThemeMode,
     onToggleMute: handleToggleMute,
+    onUnlockAudio: handleUnlockAudio,
+    onSetFontSize: handleSetFontSize,
+    onSetTypewriterEnabled: handleSetTypewriterEnabled,
+    onSetTypewriterSpeed: handleSetTypewriterSpeed,
+    onSetVolume: handleSetVolume,
+    onResetPreferences: handleResetPreferences,
 });
+
+renderLoading("Carregando aventura...");
 
 projectSetup()
     .then(() => {
+        if (isTitleScreenEnabled(game.project)) {
+            showTitleScreen();
+            return;
+        }
+
         if (game.project.autosave !== false) {
             const autoSave = loadAutoSave();
             if (autoSave && game.screens[autoSave.actualScreen]) {
-                const hasProgress =
-                    (Array.isArray(autoSave.history) && autoSave.history.length > 1) ||
-                    (Array.isArray(autoSave.undoStack) && autoSave.undoStack.length > 0);
+                const hasProgress = hasAutoSaveProgress(autoSave, game.project);
                 restoreSaveData(autoSave, {
                     label: hasProgress ? "Progresso restaurado automaticamente." : null,
                 });
@@ -256,4 +402,5 @@ projectSetup()
     })
     .catch(error => {
         console.error("Falha ao inicializar o jogo:", error);
+        renderLoadError(error);
     });

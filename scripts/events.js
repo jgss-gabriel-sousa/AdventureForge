@@ -4,9 +4,13 @@ import {
     finishTypewriter,
     isModalOpen,
     isTypewriterActive,
+    openAboutModal,
+    openEndingModal,
+    openEndingsGalleryModal,
     openHistoryModal,
     openRestartModal,
     openSavesModal,
+    openSettingsModal,
 } from "./render.js";
 import { interpolateText } from "./state.js";
 
@@ -102,6 +106,18 @@ export function setupEvents(handlers) {
         if (actionBtn && !actionBtn.disabled) {
             const action = actionBtn.dataset.action;
             switch (action) {
+                case "open-menu":
+                    if (isModalOpen()) closeModal();
+                    actions.onOpenMenu?.();
+                    return;
+                case "continue-game":
+                    if (isModalOpen()) closeModal();
+                    actions.onContinueGame?.();
+                    return;
+                case "new-game":
+                    if (isModalOpen()) closeModal();
+                    actions.onNewGame?.();
+                    return;
                 case "undo":
                     if (isModalOpen()) closeModal();
                     actions.onUndo?.();
@@ -114,6 +130,18 @@ export function setupEvents(handlers) {
                     return;
                 case "open-restart":
                     openRestartModal();
+                    return;
+                case "open-endings":
+                    openEndingsGalleryModal();
+                    return;
+                case "open-about":
+                    openAboutModal();
+                    return;
+                case "open-settings":
+                    openSettingsModal();
+                    return;
+                case "open-ending":
+                    openEndingModal({ isNewEnding: false });
                     return;
                 case "confirm-restart":
                     closeModal();
@@ -134,8 +162,26 @@ export function setupEvents(handlers) {
                 case "toggle-theme":
                     actions.onToggleTheme?.();
                     return;
+                case "set-theme-mode":
+                    actions.onSetThemeMode?.(actionBtn.dataset.value);
+                    return;
                 case "toggle-mute":
                     actions.onToggleMute?.();
+                    return;
+                case "unlock-audio":
+                    actions.onUnlockAudio?.();
+                    return;
+                case "set-font-size":
+                    actions.onSetFontSize?.(actionBtn.dataset.value);
+                    return;
+                case "set-typewriter-speed":
+                    actions.onSetTypewriterSpeed?.(actionBtn.dataset.value);
+                    return;
+                case "reset-prefs":
+                    actions.onResetPreferences?.();
+                    return;
+                case "reload-page":
+                    window.location.reload();
                     return;
                 default:
                     return;
@@ -153,6 +199,29 @@ export function setupEvents(handlers) {
         }
     });
 
+    document.body.addEventListener("input", event => {
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement)) return;
+
+        if (target.dataset.pref === "volume") {
+            const pct = Number(target.value);
+            const label = document.getElementById("settings-volume-value");
+            if (label) {
+                label.textContent = `${pct}%`;
+            }
+            actions.onSetVolume?.(pct / 100);
+        }
+    });
+
+    document.body.addEventListener("change", event => {
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement)) return;
+
+        if (target.dataset.pref === "typewriter-enabled") {
+            actions.onSetTypewriterEnabled?.(target.checked);
+        }
+    });
+
     document.addEventListener("keydown", event => {
         if (isModalOpen()) {
             if (event.key === "Escape") {
@@ -166,6 +235,7 @@ export function setupEvents(handlers) {
             return;
         }
 
+        if (game.view !== "playing") return;
         if (isEditableTarget(event.target)) return;
 
         if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
